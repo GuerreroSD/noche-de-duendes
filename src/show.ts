@@ -208,6 +208,7 @@ export class Show {
 
   showProps({ snowmen, gifts }: State): void {
     this.props.clear();
+    this.pieces.setSnowmen(snowmen);
     for (const [squares, create] of [[snowmen, createSnowman], [gifts, createPresent]] as const) {
       for (const square of squares) {
         const mesh = create(this.shiny, this.detail);

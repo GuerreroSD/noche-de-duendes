@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Color, PieceType } from '../game/rules';
+import { GHOSTS } from './finish';
 import type { Model, Pose } from './rig';
 
 export type Mood = 'calm' | 'happy' | 'angry' | 'scared' | 'sad' | 'sleepy' | 'surprised';
@@ -44,6 +45,7 @@ export class Character extends THREE.Group {
   private parts: Partial<Record<'pupils' | 'lids' | 'brows' | 'smile' | 'mouth' | 'jaw', THREE.Mesh>> = {};
   private arms: { mesh: THREE.Mesh; side: number }[] = [];
   private held: THREE.Mesh | null = null;
+  private ghosts: THREE.Mesh[] = [];
   private now: Record<Track, number>;
   private goal: Record<Track, number>;
   private base: Mood = 'calm';
@@ -135,8 +137,28 @@ export class Character extends THREE.Group {
   /** Cambia la piel entera, por ejemplo al congelarse. */
   dress(material: THREE.Material): void {
     this.traverse((part) => {
-      if (part instanceof THREE.Mesh) part.material = material;
+      if (part instanceof THREE.Mesh && !this.ghosts.includes(part)) part.material = material;
     });
+  }
+
+  /** Escondido detrás de otro: asoma como una silueta con los ojos encendidos. */
+  set hidden(value: boolean) {
+    if (value && this.ghosts.length === 0) this.haunt();
+    for (const ghost of this.ghosts) ghost.visible = value;
+  }
+
+  private haunt(): void {
+    const { body, eyes } = GHOSTS[this.role.color];
+    const parts: THREE.Mesh[] = [];
+    this.traverse((part) => part.castShadow && parts.push(part as THREE.Mesh));
+    const shade = (part: THREE.Mesh, material: THREE.Material, renderOrder: number) => {
+      const ghost = new THREE.Mesh(part.geometry, material);
+      ghost.renderOrder = renderOrder;
+      ghost.raycast = () => {};
+      part.add(ghost);
+      return ghost;
+    };
+    this.ghosts = [...parts.map((part) => shade(part, body, 20)), shade(this.parts.pupils!, eyes, 21)];
   }
 
   /** Altura actual de la coronilla. */

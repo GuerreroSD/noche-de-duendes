@@ -5,6 +5,8 @@ import { squareToWorld } from './coords';
 
 /** Segundos que dura un salto. */
 export const LEAP = 0.4;
+/** Altura de un muñeco de nieve, que también tapa. */
+const SNOWMAN = 1.15;
 /** Segundos hasta que el atacante golpea. */
 export const IMPACT = LEAP * 0.78;
 
@@ -41,6 +43,7 @@ export class PieceSet {
   private target: THREE.Vector3 | null = null;
   private watchLeft = 0;
   private lastEye = new THREE.Vector3();
+  private snowmen: readonly number[] = [];
 
   /** `eye` es la cámara: cuando no pasa nada, todos te miran a ti. */
   constructor(
@@ -232,6 +235,34 @@ export class PieceSet {
       actor.watch(own ? this.eye.position : point);
     }
     this.lastEye.copy(this.eye.position);
+    this.findHidden();
+  }
+
+  /** Dónde hay muñecos de nieve: pueden esconder a alguien. */
+  setSnowmen(squares: readonly number[]): void {
+    this.snowmen = squares;
+    this.findHidden();
+  }
+
+  /** Descubre a quién tapa otro, visto desde la cámara, al menos de cintura para abajo. */
+  private findHidden(): void {
+    const { x, y, z } = this.eye.position;
+    const covers = this.snowmen.map((square) => ({ at: squareToWorld(square), top: SNOWMAN }));
+    for (const [square, { actor, unit }] of this.entries) {
+      covers.push({ at: squareToWorld(square), top: actor.model.height * sizeOf(unit) });
+    }
+    for (const [square, { actor, unit }] of this.entries) {
+      const at = squareToWorld(square);
+      const away = Math.hypot(x - at.x, z - at.z);
+      const height = actor.model.height * sizeOf(unit);
+      actor.hidden = covers.some((cover) => {
+        const dx = cover.at.x - at.x;
+        const dz = cover.at.z - at.z;
+        const ahead = (dx * (x - at.x) + dz * (z - at.z)) / away;
+        const aside = Math.abs(dx * (z - at.z) - dz * (x - at.x)) / away;
+        return ahead > 0.5 && aside < 0.42 && cover.top - (ahead * y) / away > height / 2;
+      });
+    }
   }
 
   /** Vuelve a crear a todos, por ejemplo al cambiar el nivel de detalle. */
@@ -250,7 +281,7 @@ export class PieceSet {
   tick(dt: number): boolean {
     if (this.target && (this.watchLeft -= dt) <= 0) this.watch(null);
     // Al girar la cámara, las cabezas te siguen.
-    if (!this.target && this.lastEye.distanceToSquared(this.eye.position) > 0.02) this.lookAround();
+    if (this.lastEye.distanceToSquared(this.eye.position) > 0.02) this.lookAround();
     let moving = this.acting;
     this.tweens = advance(this.tweens, dt, (left) => (this.tweens = left));
     this.flights = advance(this.flights, dt, (left) => (this.flights = left));
@@ -311,6 +342,7 @@ export class PieceSet {
     speed.x += (Math.random() - 0.5) * 2.4;
     const roll = Math.random() < 0.5 ? -1 : 1;
     actor.userData.square = undefined;
+    actor.hidden = false;
     let screaming = false;
     this.flights.push({
       actor, elapsed: 0, delay, duration: 0.95,

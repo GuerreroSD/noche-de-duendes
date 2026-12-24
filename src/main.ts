@@ -434,13 +434,22 @@ const isTarget = (square: number | null) =>
   square !== null && selected !== null && moves.some((move) => move.from === selected && move.to === square);
 const canMove = (square: number | null) => square !== null && moves.some((move) => move.from === square);
 
-/** Los puntos se ven a través de las piezas: acertar en uno manda sobre la pieza que lo tapa. */
-function targetOf({ piece, board, centered }: Picked): number | null {
-  const dotted = centered && isTarget(board) && !run.night.state.board[board!];
-  if (isTarget(piece) && !dotted) return piece;
-  return (piece === null || centered) && isTarget(board) ? board : null;
+/** La pieza tuya que se puede mover, la de delante o la que asoma por detrás. */
+const ownOf = ({ pieces, board }: Picked): number | null => [...pieces, board].find(canMove) ?? null;
+
+function targetOf({ pieces, board, centered }: Picked): number | null {
+  const aimed = centered && isTarget(board);
+  // Los puntos se ven a través de las piezas: acertar en uno manda sobre quien lo tapa.
+  if (aimed && !run.night.state.board[board!]) return board;
+  // Igual que la silueta de una presa escondida detrás de la pieza elegida.
+  const touched = pieces.find((square) => square !== selected) ?? null;
+  if (isTarget(touched)) return touched;
+  return aimed || (pieces.length === 0 && isTarget(board)) ? board : null;
 }
 
+/** El clic que eligió la pieza: otro enseguida en el mismo sitio es un doble clic, no otra orden. */
+let chosen = { time: -Infinity, x: 0, y: 0 };
+const DOUBLE_CLICK = { milliseconds: 350, pixels: 20 };
 let poked = { square: -1, times: 0 };
 
 /** Tocarlos les hace gracia, hasta que se hartan. */
@@ -458,10 +467,16 @@ function tease(square: number): void {
 }
 
 createPicker(canvas, show.stage.camera, { pieces: pieces.group, board: show.board }, {
-  click(picked) {
+  click(picked, { timeStamp: time, clientX: x, clientY: y }) {
     theatre.stir();
-    if (busy) {
-      if (picked.piece !== null && run.phase === 'night') tease(picked.piece);
+    const front = picked.pieces[0] ?? null;
+    const double =
+      selected !== null &&
+      time - chosen.time < DOUBLE_CLICK.milliseconds &&
+      Math.hypot(x - chosen.x, y - chosen.y) < DOUBLE_CLICK.pixels;
+    if (double) chosen.time = time;
+    if (busy || double) {
+      if (front !== null && run.phase === 'night') tease(front);
       return;
     }
     const target = targetOf(picked);
@@ -471,15 +486,18 @@ createPicker(canvas, show.stage.camera, { pieces: pieces.group, board: show.boar
     }
     // Durante el doble salto solo puede moverse esa pieza.
     if (run.night.state.chain !== null) return;
-    const own = [picked.piece, picked.board].find(canMove) ?? null;
+    const own = ownOf(picked);
+    // Si apuntabas a alguien que ya no está en el aire, no pierdes la pieza elegida.
+    if (own === null && front === null && pieces.acting) return;
     selected = own === selected ? null : own;
+    chosen = { time, x, y };
     pieces.watch(selected);
-    const touched = own ?? picked.piece;
+    const touched = own ?? front;
     if (touched !== null) tease(touched);
     refresh(statusLabel.textContent!);
   },
   hover(picked) {
-    const useful = !busy && (targetOf(picked) ?? [picked.piece, picked.board].find(canMove)) != null;
+    const useful = !busy && (targetOf(picked) ?? ownOf(picked)) !== null;
     canvas.style.cursor = useful ? 'pointer' : 'grab';
   },
 });

@@ -20,6 +20,7 @@ Toca un personaje y después una de las casillas marcadas. Se mueven como en el 
 - 😈 **Cazar a Krampus** (capturarlo o darle jaque mate) vale 100 × combo. Cada tres noches viene más enfadado.
 - 🕯️ **Si te dan mate o se acaban los turnos, pierdes una vela** y repites la noche. Tienes tres.
 - 😱 **Mira las caras:** quien está asustado puede ser capturado.
+- 👻 **Nadie se esconde:** quien queda detrás de otro asoma como un holograma, y se puede tocar ahí mismo.
 
 ![Una partida en plena avalancha](docs/partida.jpg)
 

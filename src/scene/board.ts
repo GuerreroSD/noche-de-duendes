@@ -80,7 +80,8 @@ export function finishBoard(board: THREE.Group, shiny: boolean): void {
 /** Nieve de alrededor: clara junto al tablero y oscura a lo lejos, como bajo la luna. */
 export function createGround(): THREE.Mesh {
   const size = 60;
-  const geometry = new THREE.RingGeometry(0, size, 40, 24);
+  const sides = 40;
+  const geometry = new THREE.RingGeometry(0, size, sides, 24);
   const { position } = geometry.attributes;
   const colors = new Float32Array(position.count * 3);
   for (let i = 0; i < position.count; i++) {
@@ -88,7 +89,9 @@ export function createGround(): THREE.Mesh {
     const near = Math.hypot(position.getX(i), position.getY(i)) / size;
     position.setXY(i, position.getX(i) * near, position.getY(i) * near);
     const far = near * near;
-    const light = (0.03 + 0.97 * Math.exp(-((far * 4.4) ** 2))) * (0.92 + Math.random() * 0.12);
+    const shade = (0.03 + 0.97 * Math.exp(-((far * 4.4) ** 2))) * (0.92 + Math.random() * 0.12);
+    // Cada anillo acaba donde empieza: con el mismo tono no se nota la costura.
+    const light = i % (sides + 1) === sides ? colors[(i - sides) * 3] : shade;
     colors.fill(light, i * 3, i * 3 + 3);
   }
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));

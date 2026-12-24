@@ -434,10 +434,12 @@ h2 {
 
 /* Panel */
 .panel {
+  --gap: 12px;
+
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--gap);
   min-height: 0;
   padding: 16px;
   border-left: 3px solid var(--red);
@@ -450,7 +452,10 @@ h2 {
   flex-direction: column;
   gap: 14px;
   min-height: 0;
-  overflow-y: auto;
+  /* Sitio para lo que late: si se saliera, asomaría una barra de desplazamiento. */
+  margin: -8px;
+  padding: 8px;
+  overflow: hidden auto;
 }
 
 #hud header {
@@ -614,6 +619,7 @@ h2 {
 .chip {
   width: 38px;
   height: 38px;
+  padding: 0;
   border: 2px solid #ffc53d88;
   font-size: 20px;
   line-height: 1;
@@ -931,23 +937,28 @@ fieldset input:focus-visible + span {
   grid-template-columns: 32px 1fr;
 }
 
+/* Flotan sobre el panel: ni tapan el tablero ni mueven nada. */
 #toasts {
-  position: fixed;
+  position: relative;
   z-index: 3;
-  top: 60px;
-  left: 12px;
-  max-width: calc(100vw - 24px);
+  margin-top: calc(var(--gap) * -1);
 }
 
 .toast {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
   gap: 12px;
   align-items: center;
-  max-width: 460px;
+  justify-content: space-between;
   padding: 10px 14px;
+  border: 2px solid #ffc53d88;
   border-radius: 14px;
   background: var(--deep);
   box-shadow: 0 4px 18px #0008;
+  font-size: 14px;
 }
 
 .toast button {
@@ -962,7 +973,8 @@ fieldset input:focus-visible + span {
   }
 
   .panel {
-    gap: 8px;
+    --gap: 8px;
+
     padding: 8px 10px max(10px, env(safe-area-inset-bottom));
     border-top: 3px solid var(--red);
     border-left: 0;
@@ -1041,6 +1053,11 @@ fieldset input:focus-visible + span {
     font-size: 17px;
   }
 
+  /* Encima de los regalos, para poder tocar el siguiente. */
+  .toast {
+    bottom: 80px;
+  }
+
   #actions {
     gap: 6px;
   }
@@ -1097,7 +1114,8 @@ fieldset input:focus-visible + span {
   }
 
   .panel {
-    gap: 6px;
+    --gap: 6px;
+
     padding: 8px;
   }
 
@@ -1155,6 +1173,16 @@ fieldset input:focus-visible + span {
     width: 28px;
     height: 28px;
     font-size: 15px;
+  }
+
+  .toast {
+    gap: 8px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .toast button {
+    padding: 5px 9px;
   }
 
   #actions button {

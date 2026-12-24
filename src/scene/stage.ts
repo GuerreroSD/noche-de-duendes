@@ -60,7 +60,7 @@ export interface Stage {
 }
 
 export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stage {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias, stencil: true });
   renderer.shadowMap.enabled = true;
   // Ni la cámara ni los gestos cambian las sombras: solo se recalculan si alguien se mueve.
   renderer.shadowMap.autoUpdate = false;
@@ -68,7 +68,8 @@ export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stag
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color();
-  scene.fog = new THREE.Fog('#000', 17, 42);
+  const fog = new THREE.Fog('#000');
+  scene.fog = fog;
 
   scene.environmentIntensity = 0.5;
   let reflections: THREE.Texture | null = null;
@@ -94,11 +95,11 @@ export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stag
   sun.shadow.normalBias = 0.02;
   scene.add(sun);
 
-  const camera = new THREE.PerspectiveCamera(42, 1, 1, 100);
+  const camera = new THREE.PerspectiveCamera(32, 1, 1, 120);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.enablePan = false;
-  controls.minDistance = 5;
+  controls.minDistance = 6;
   controls.maxPolarAngle = Math.PI * 0.46; // No bajar del suelo.
 
   let dirty = true;
@@ -145,7 +146,7 @@ export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stag
   /** Acerca la cámara todo lo posible sin que se salga nada. */
   function frame(): void {
     // En vertical se mira más desde arriba: las casillas quedan más grandes.
-    const polar = Math.PI * (camera.aspect < 1 ? 0.15 : 0.225);
+    const polar = Math.PI * (camera.aspect < 1 ? 0.15 : 0.195);
     const theta = controls.getAzimuthalAngle();
     const probe = camera.clone();
     const point = new THREE.Vector3();
@@ -166,7 +167,9 @@ export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stag
       if (fits(middle)) far = middle;
       else near = middle;
     }
-    controls.maxDistance = Math.max(20, far * 1.2);
+    controls.maxDistance = far * 1.3;
+    fog.near = far + 4.5;
+    fog.far = far + 30;
     camera.position.setFromSphericalCoords(far, polar, theta);
     controls.update();
   }

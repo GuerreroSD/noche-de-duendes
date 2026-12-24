@@ -109,11 +109,13 @@ export function createVillage(shiny: boolean, detail: number): THREE.Group {
     village.add(mesh);
   };
   for (const spot of [
-    [-7.4, -3.4, 1.05], [-9.2, 0.8, 0.95], [-6.9, 3.9, 0.7], [7.3, -3.2, 0.95], [9.2, 0.4, 1.15],
-    [6.9, 4.1, 0.72], [-2.6, -8.6, 1.05], [2.4, -9, 1.25], [-10.5, -4, 1.3], [10.8, -4.4, 1.35],
+    [-6.9, -0.6, 0.72], [-9.2, 0.8, 0.95], [-6.9, 3.9, 0.7], [6.8, -0.9, 0.66], [9.2, 0.4, 1.15],
+    [6.9, 4.1, 0.72], [-2.2, -7.6, 0.8], [2, -8, 0.95], [-10.5, -4, 1.3], [10.8, -4.4, 1.35],
   ] as Vec[]) place(createTree(shiny, detail), spot, spot[0]);
   place(createHouse(shiny, detail), [-5.6, -7.4, 1.25], 0.45);
   place(createHouse(shiny, detail), [5.9, -7.2, 1.15], -0.5);
+  place(createHouse(shiny, detail), [-7.1, -3.7, 0.95], 0.75);
+  place(createHouse(shiny, detail), [7.1, -3.9, 1], -0.75);
   place(createLamp(shiny, detail), [-5.7, -4.9, 1]);
   place(createLamp(shiny, detail), [5.7, -4.9, 1]);
   return village;
