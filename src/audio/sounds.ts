@@ -1,3 +1,4 @@
+import { edition } from '../editions';
 import type { Mixer } from './mixer';
 import { hiss, tone } from './synth';
 
@@ -55,9 +56,17 @@ export class Sounds {
     });
   }
 
-  /** Cascabeles. */
+  /** Cascabeles; en Halloween, huesos que entrechocan. */
   jingle(delay = 0): void {
     this.play(delay, (out, at) => {
+      if (edition === 'halloween') {
+        for (let i = 0; i < 7; i++) {
+          const when = at + i * 0.06 + Math.random() * 0.02;
+          tone(out, when, 900 + Math.random() * 900, { type: 'triangle', volume: 0.16, length: 0.07 });
+          hiss(out, when, 'bandpass', 2600, 0.12, 0.03);
+        }
+        return;
+      }
       for (let i = 0; i < 6; i++) {
         tone(out, at + i * 0.055 + Math.random() * 0.02, 4200 + Math.random() * 2600, { type: 'triangle', volume: 0.05, length: 0.16 });
       }
@@ -123,9 +132,21 @@ export class Sounds {
     this.play(0, (out, at) => tone(out, at, 620 + turn * 45, { type: 'square', volume: 0.07, length: 0.045, bright: 3500 }));
   }
 
-  /** Todo se hiela: cristales que caen. */
+  /** Todo se hiela: cristales que caen. En Halloween, burbujas de gelatina. */
   freeze(): void {
     this.play(0, (out, at) => {
+      if (edition === 'newyear') {
+        // El reloj se va parando.
+        for (let i = 0; i < 7; i++) tone(out, at + i * 0.1 + i * i * 0.014, i % 2 ? 1500 : 2100, { type: 'square', volume: 0.12, length: 0.04, bright: 5000 });
+        return;
+      }
+      if (edition === 'halloween') {
+        for (let i = 0; i < 9; i++) {
+          const low = 160 + Math.random() * 200;
+          tone(out, at + i * 0.075, low, { type: 'sine', volume: 0.24, length: 0.12, slide: low * 2.6 });
+        }
+        return;
+      }
       hiss(out, at, 'highpass', 9000, 0.16, 0.7, 3000);
       for (let i = 0; i < 9; i++) this.bell(out, at + i * 0.045, 2600 - i * 170 + Math.random() * 200, 0.06);
     });

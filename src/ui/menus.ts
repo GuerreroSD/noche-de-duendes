@@ -1,4 +1,5 @@
 import type { Family } from '../audio/mixer';
+import { WORDS, words } from '../editions';
 import { GIFTS } from '../game/gifts';
 import type { Color, PieceType } from '../game/rules';
 import { buy, LAST_NIGHT, type Offer, reroll, type Reward, type Run } from '../game/run';
@@ -6,6 +7,12 @@ import type { Quality } from '../scene/stage';
 import type { Settings } from '../settings';
 import { choice, el, openDialog } from './dom';
 import { NAMES, TYPES } from './names';
+
+/** Enlaces a las demás ediciones del juego. */
+const otherEditions = () =>
+  el('nav', { className: 'editions' }, ...Object.values(WORDS)
+    .filter(({ page }) => page !== words.page)
+    .map(({ page, link }) => el('a', { href: page }, link)));
 
 /** Imagen con la cara de un personaje. */
 export type Portrait = (type: PieceType, color: Color) => string;
@@ -28,7 +35,7 @@ export function openShop(
   portrait: Portrait,
   events: { bought(offer: Offer): void; rerolled(): void; counted(index: number): void },
 ): Promise<true | null> {
-  return openDialog<true>({ className: 'shop', label: 'Taller de Papá Noel' }, (close) => {
+  return openDialog<true>({ className: 'shop', label: words.shop.title }, (close) => {
     const body = el('div');
     const render = (fresh: boolean) => {
       const offers = run.offers.map((offer, i) => {
@@ -58,7 +65,7 @@ export function openShop(
         el('span', { title: NAMES[type].hero }, face(portrait, type), `×${run.army.filter((t) => t === type).length}`),
       );
       body.replaceChildren(
-        el('h2', {}, 'Taller de Papá Noel', el('span', { className: 'purse' }, `🍬 ${run.candies}`)),
+        el('h2', {}, words.shop.title, el('span', { className: 'purse' }, `🍬 ${run.candies}`)),
         el(
           'p',
           { className: 'rewards' },
@@ -99,8 +106,8 @@ export async function openHelp(portrait: Portrait): Promise<void> {
   const line = (icon: string, title: string, text: string) =>
     el('li', {}, el('span', { className: 'icon' }, icon), el('span', {}, el('strong', {}, `${title} `), text));
   await openDialog<true>({ className: 'help', label: 'Cómo se juega' }, (close) => [
-    el('h2', {}, 'Noche de Duendes'),
-    el('p', {}, `Krampus y sus trasgos han robado la Navidad. Aguanta ${LAST_NIGHT} noches de ajedrez a lo loco y recupérala.`),
+    el('h2', {}, words.title),
+    el('p', {}, `${words.intro} Aguanta ${LAST_NIGHT} noches de ajedrez a lo loco y ${words.recover}.`),
     el(
       'div',
       { className: 'cast' },
@@ -122,14 +129,15 @@ export async function openHelp(portrait: Portrait): Promise<void> {
       line('💪', 'Hazlos crecer.', 'Quien captura se hace más grande y da más magia. Los enemigos también.'),
       line('⚡', 'Desata el frenesí.', 'Con 5 capturas se carga: tres jugadas seguidas.'),
       line('😱', 'Mira sus caras.', 'Quien está asustado puede ser capturado. Punto naranja: ahí te pueden capturar.'),
-      line('😈', 'Caza a Krampus.', 'Capturarlo o darle jaque mate vale 100 × combo.'),
-      line('🕯️', 'Cuida a Papá Noel.', 'Si te dan mate o se acaban los turnos, pierdes una vela y repites la noche.'),
-      line('🎁', 'Cambia las reglas.', 'Cada noche trae una locura, y en el taller compras regalos: renos con doble salto, cajas que estallan…'),
+      line('😈', ...words.help.boss),
+      line('🕯️', ...words.help.king),
+      line('🎁', ...words.help.rules),
     ),
     el(
       'div',
       { className: 'dialog-buttons' },
       el('button', { className: 'primary', onclick: () => close(true) }, '¡A jugar!'),
+      otherEditions(),
     ),
   ]);
 }
@@ -142,10 +150,12 @@ export async function openOptions(current: Settings, onChange: (next: Settings) 
     family,
     ...choice(family, label, ['Sí', 'No'], current.audio[family] ? 0 : 1),
   }));
-  const form = el('div', {}, quality.fieldset, el('div', { className: 'switches' }, ...audio.map(({ fieldset }) => fieldset)));
+  const film = choice('film', 'Cinemática al abrir', ['Sí', 'No'], current.film ? 0 : 1);
+  const form = el('div', {}, quality.fieldset, el('div', { className: 'switches' }, ...audio.map(({ fieldset }) => fieldset), film.fieldset));
   form.addEventListener('change', () =>
     onChange({
       quality: levels[quality.value()],
+      film: film.value() === 0,
       audio: Object.fromEntries(audio.map(({ family, value }) => [family, value() === 0])) as Record<Family, boolean>,
     }),
   );
@@ -162,12 +172,13 @@ export async function openOptions(current: Settings, onChange: (next: Settings) 
       link('Código fuente', 'https://github.com/GuerreroSD/noche-de-duendes'),
       '. Usa ',
       link('Three.js', 'licenses/three.txt'),
-      ' (MIT). Melodías tradicionales de dominio público.',
+      ` (MIT). ${words.credits}`,
     ),
     el(
       'div',
       { className: 'dialog-buttons' },
       el('button', { className: 'primary', onclick: () => close(true) }, 'Listo'),
+      otherEditions(),
     ),
   ]);
 }

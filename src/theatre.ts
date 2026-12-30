@@ -44,9 +44,9 @@ export class Theatre {
     if (actor) this.perform(actor, cue, delay);
   }
 
-  perform(actor: Character, cue: Cue, delay = 0): void {
+  perform(actor: Character, cue: Cue, delay = 0, line?: string): void {
     const { type, color, variant } = actor.role;
-    const text = lineFor(type, color, cue);
+    const text = line ?? lineFor(type, color, cue);
     if (!text) return;
     const start = () => {
       if (!actor.parent) return; // Ya no está en escena.
@@ -66,6 +66,12 @@ export class Theatre {
     };
     if (delay > 0) setTimeout(start, delay * 1000);
     else start();
+  }
+
+  /** Corta lo que se estuviera diciendo. */
+  hush(): void {
+    for (const { bubble } of this.talking) bubble.remove();
+    this.talking = [];
   }
 
   /** Unos cuantos de un bando reaccionan a la vez, cada uno a su manera. */

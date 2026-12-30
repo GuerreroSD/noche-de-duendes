@@ -1,16 +1,17 @@
 import * as THREE from 'three';
 import { squareToWorld } from './coords';
+import { palette } from './palette';
 import { type BoardPart, boardFinish, groundMaterial } from './themes';
 
 const FRAME_WIDTH = 0.6;
 const FRAME_HEIGHT = 0.35;
-const BULBS = ['#ff4d5e', '#ffd23f', '#3fd07f', '#4bb8ff', '#ff8ae2'].map((color) => new THREE.Color(color));
+const BULBS = palette.bulbs.map((color) => new THREE.Color(color));
 
 function createLabel(text: string): THREE.Mesh {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#fff3d6';
+  ctx.fillStyle = palette.label;
   ctx.font = '700 84px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

@@ -47,7 +47,7 @@ function pointyEars(f: Figure, y: number, x: number, reach: number, z = 0): void
   }
 }
 
-const cheeks = (f: Figure, x: number, y: number, z: number, r = 0.045) =>
+export const cheeks = (f: Figure, x: number, y: number, z: number, r = 0.045) =>
   SIDES.forEach((s) => f.ball('#ff8f80', r, [s * x, y, z], [1, 0.72, 0.42], [0, s * 0.5, 0]));
 
 /** Duende. Los hay pelirrojos, con trenzas y abuelos con gafas. */

@@ -1,3 +1,4 @@
+import { words } from '../editions';
 import type { Color } from '../game/rules';
 import { reducedMotion } from '../scene/stage';
 import { el } from './dom';
@@ -23,19 +24,9 @@ export function pop(text: string, x: number, y: number, kind = '', delay = 0): v
   show(item);
 }
 
-const SHOUTS: [number, string[]][] = [
-  [14, ['¡¡APOCALIPSIS NAVIDEÑO!!']],
-  [11, ['¡¡LEGENDARIO!!', '¡¡MILAGRO NAVIDEÑO!!']],
-  [9, ['¡JO, JO, JO!', '¡TURRONAZO!']],
-  [7, ['¡NAVIDEÑAZO!', '¡AVALANCHA!']],
-  [5, ['¡BRUTAL!', '¡ZAMBOMBAZO!']],
-  [4, ['¡Delicioso!', '¡Menudo saco!']],
-  [3, ['¡Dulce!', '¡Toma regalo!']],
-];
-
 /** Grito gigante al llegar a cierto combo, a la altura `y`. */
 export function shout(combo: number, y: number, delay: number): void {
-  const options = SHOUTS.find(([level]) => combo >= level)?.[1];
+  const options = words.shouts.find(([level]) => combo >= level)?.[1];
   if (!options) return;
   const text = options[Math.floor(Math.random() * options.length)];
   pop(text, 0.5, y, combo >= 7 ? 'shout epic' : 'shout', delay);
@@ -49,7 +40,7 @@ export function glow(kind = ''): void {
 /** Lluvia de golosinas. */
 export function candyRain(count = 36): void {
   if (reducedMotion()) return;
-  const icons = ['🍬', '🍭', '🎁', '⭐', '🍪', '🔔'];
+  const icons = words.treats;
   for (let i = 0; i < count; i++) {
     const item = el('span', { className: 'candy' }, icons[i % icons.length]);
     item.style.left = `${Math.random() * 100}%`;
@@ -82,7 +73,8 @@ export function bubble(text: string, color: Color, loud: boolean, seconds: numbe
   return {
     box,
     move(x, y) {
-      box.x = Math.min(0.88, Math.max(0.12, x));
+      const half = Math.max(0.12, box.width / 2 + 0.01);
+      box.x = Math.min(1 - half, Math.max(half, x));
       box.y = Math.min(0.95, Math.max(0.12, y));
       place(item, box.x, box.y);
     },
@@ -90,17 +82,16 @@ export function bubble(text: string, color: Color, loud: boolean, seconds: numbe
   };
 }
 
-const PRIZES = ['🍬', '🔥', '⏳', '⚡', '🦌', '💣', '💪', '🧊'];
-
 /** El regalo da vueltas como una tragaperras hasta pararse en lo que ha tocado. */
 export async function roulette(icon: string, x: number, y: number, tick: (turn: number) => void): Promise<void> {
   if (reducedMotion()) return;
   const item = el('div', { className: 'roulette' });
   place(item, Math.min(0.88, Math.max(0.12, x)), Math.max(0.16, y));
   show(item, 2.2);
-  const first = Math.floor(Math.random() * PRIZES.length);
+  const { prizes } = words;
+  const first = Math.floor(Math.random() * prizes.length);
   for (let i = 0; i < 9; i++) {
-    item.textContent = PRIZES[(first + i) % PRIZES.length];
+    item.textContent = prizes[(first + i) % prizes.length];
     tick(i);
     await new Promise((resolve) => setTimeout(resolve, 45 + i * 13));
   }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { palette } from './palette';
 
 export type Quality = 'low' | 'medium' | 'high';
 
@@ -16,6 +17,9 @@ const QUALITY: Record<Quality, { pixelRatio: number; shadow: number; reflections
  * borroso molesta más que perder algo de detalle. En baja solo se nota al girar la cámara.
  */
 const STEP = 0.8;
+const FOV = 32;
+const SUN = 2.7;
+const AMBIENT = 1.7;
 const MAX_LEVEL = 3;
 const SLOW_FRAME = 1 / 26;
 /** Fotogramas en movimiento que se miden antes de decidir. */
@@ -44,11 +48,22 @@ const FIT_POINTS = [-4.6, 4.6].flatMap((x) => [
   new THREE.Vector3(x, 0, -4.6),
 ]);
 
+/** Plano de cine. */
+export interface Shot {
+  position: THREE.Vector3;
+  target: THREE.Vector3;
+  fov: number;
+  /** Luz de la escena: 1 es la normal. */
+  light: number;
+}
+
 export interface Stage {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   renderer: THREE.WebGLRenderer;
   setQuality(quality: Quality): void;
+  /** Pone la cámara donde diga la cinemática; con null, la devuelve al juego. */
+  shoot(shot: Shot | null): void;
   /** Pide un nuevo fotograma con las sombras al día: solo se dibuja cuando algo cambia. */
   invalidate(): void;
   /** Pequeño acercamiento de golpe, para dar fuerza a un momento. */
@@ -83,10 +98,10 @@ export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stag
     return reflections;
   }
   // Sustituye a los reflejos en calidad baja: cuesta mucho menos por píxel.
-  const ambient = new THREE.HemisphereLight('#eaf3ff', '#5f6f9c', 1.7);
+  const ambient = new THREE.HemisphereLight('#eaf3ff', '#5f6f9c', AMBIENT);
   scene.add(ambient);
 
-  const sun = new THREE.DirectionalLight('#fff0d8', 2.7);
+  const sun = new THREE.DirectionalLight(palette.sun, SUN);
   sun.position.set(-5, 10, 6.5);
   sun.castShadow = true;
   sun.shadow.camera.left = sun.shadow.camera.bottom = -9;
@@ -95,7 +110,7 @@ export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stag
   sun.shadow.normalBias = 0.02;
   scene.add(sun);
 
-  const camera = new THREE.PerspectiveCamera(32, 1, 1, 120);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 120);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.enablePan = false;
@@ -107,6 +122,7 @@ export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stag
   /** La persona ha movido la cámara: ya no se recoloca sola. */
   let framedByUser = false;
   let dragging = false;
+  let filming = false;
   let punched = 0;
   let low = false;
   let maxPixelRatio = 1;
@@ -185,7 +201,7 @@ export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stag
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
 
-    if (!framedByUser) frame();
+    if (!framedByUser && !filming) frame();
     if (started) render();
     else dirty = true;
   }
@@ -228,6 +244,36 @@ export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stag
       sun.shadow.map?.dispose();
       sun.shadow.map = null;
       resize();
+    },
+    shoot(shot) {
+      if (!shot) {
+        if (!filming) return;
+        filming = false;
+        controls.enabled = true;
+        framedByUser = false;
+        camera.fov = FOV;
+        sun.intensity = SUN;
+        scene.environmentIntensity = 0.5;
+        ambient.intensity = AMBIENT;
+        controls.target.set(0, 0, 0);
+        camera.position.set(0, 10, 10);
+        resize();
+        return;
+      }
+      filming = true;
+      controls.enabled = false;
+      fog.near = 14;
+      fog.far = 46;
+      camera.position.copy(shot.position);
+      // En pantallas estrechas se abre el plano para que quepan los mismos.
+      const wide = Math.min(2.1, Math.max(1, 1.35 / camera.aspect));
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(shot.fov / 2)) * wide));
+      camera.lookAt(shot.target);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      sun.intensity = SUN * shot.light;
+      scene.environmentIntensity = 0.5 * shot.light;
+      ambient.intensity = AMBIENT * shot.light;
     },
     invalidate() {
       dirty = true;
@@ -276,7 +322,7 @@ export function createStage(canvas: HTMLCanvasElement, antialias: boolean): Stag
         }
         // La misma inercia con pocos o muchos fotogramas por segundo.
         controls.dampingFactor = 1 - 0.95 ** (dt * 60);
-        const cameraMoving = controls.update();
+        const cameraMoving = filming || controls.update();
         const moving = animating || cameraMoving;
         stillFor = cameraMoving ? 0 : stillFor + dt;
         if (low && reducedNow !== stillFor < SETTLE) {

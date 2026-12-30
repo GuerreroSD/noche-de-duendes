@@ -1,3 +1,4 @@
+import { words } from '../editions';
 import { GIFTS, TWISTS } from '../game/gifts';
 import type { Rule } from '../game/rules';
 import { beatsRecord, FRENZY_COST, isBoss, nightName, type Run } from '../game/run';
@@ -60,7 +61,7 @@ export class Hud {
         tile('turns', 'turnos', this.turns),
         tile('candies', 'caramelos', this.candies),
       ),
-      el('div', { className: 'rules' }, el('small', {}, 'Tus regalos'), this.gifts),
+      el('div', { className: 'rules' }, el('small', {}, words.labels.gifts), this.gifts),
       el('div', { className: 'rules' }, el('small', {}, 'Esta noche'), this.enemy),
     );
   }

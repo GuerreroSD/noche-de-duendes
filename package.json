@@ -1,8 +1,8 @@
 {
   "name": "noche-de-duendes",
   "private": true,
-  "version": "1.0.1",
-  "description": "Ajedrez navideño con duendes, combos y regalos que cambian las reglas.",
+  "version": "1.2.0",
+  "description": "Ajedrez de Navidad, Halloween y Año Nuevo con duendes, combos y regalos que cambian las reglas.",
   "author": "Luis",
   "license": "GPL-3.0-only",
   "type": "module",

@@ -8,8 +8,67 @@
   --gold: #ffc53d;
   --red: #d8243b;
   --ink: #2a1a08;
+  --stripe-a: #ff4058;
+  --stripe-b: #fff;
+  --shout: #b3142c;
+  --pop: #7a1020;
+  --banner: #c01f33ee;
+  --banner-boss: #4a1258f2;
+  --prize: #5b21a8;
+  --gift: #8c1f3c;
+  --gift-text: #fbd5dc;
+  --good: #1f7a4d;
+  --status: #0b1630cc;
+  --backdrop: #060d1eb0;
+  --note: #cfdcf3;
   --fun: 'Trebuchet MS', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
   color-scheme: dark;
+}
+
+[data-edition='halloween'] {
+  --bg: #1a0f33;
+  --panel: #2a1a4d;
+  --deep: #180d30;
+  --raised: #4a3282;
+  --muted: #bfaee0;
+  --gold: #ffb02e;
+  --red: #f0761a;
+  --stripe-a: #ff8a1f;
+  --stripe-b: #2f1b4f;
+  --shout: #5b1f9e;
+  --pop: #4a1a7a;
+  --banner: #d9601aee;
+  --banner-boss: #1f4a2af2;
+  --prize: #d9601a;
+  --gift: #6a2a9e;
+  --gift-text: #ecd9ff;
+  --good: #4c7d1f;
+  --status: #180d30cc;
+  --backdrop: #0d0620b0;
+  --note: #d9cdf2;
+}
+
+[data-edition='newyear'] {
+  --bg: #0a1030;
+  --panel: #151d4d;
+  --deep: #0a1030;
+  --raised: #2f3f94;
+  --muted: #b3bfe8;
+  --gold: #ffd23f;
+  --red: #d8a02a;
+  --stripe-a: #ffc93a;
+  --stripe-b: #ff4f9a;
+  --shout: #a3186a;
+  --pop: #7a1458;
+  --banner: #b8205fee;
+  --banner-boss: #40302cf2;
+  --prize: #2f3f94;
+  --gift: #8a1f64;
+  --gift-text: #ffd9ee;
+  --good: #1f7a6a;
+  --status: #0a1030cc;
+  --backdrop: #050820b0;
+  --note: #d0d8f7;
 }
 
 * {
@@ -111,7 +170,7 @@ h2 {
   margin: 0 auto;
   padding: 7px 18px;
   border-radius: 999px;
-  background: #0b1630cc;
+  background: var(--status);
   font: 700 16px/1.3 var(--fun);
   text-align: center;
   pointer-events: none;
@@ -152,6 +211,80 @@ h2 {
   }
 }
 
+/* En Nochevieja cae confeti. */
+[data-edition='newyear'] #snow i {
+  background:
+    radial-gradient(ellipse 3px 5px at 40px 60px, #ffd23f 90%, transparent),
+    radial-gradient(ellipse 5px 3px at 180px 140px, #ff4f9a 90%, transparent),
+    radial-gradient(ellipse 4px 4px at 270px 250px, #4bd8ff 90%, transparent),
+    radial-gradient(ellipse 3px 5px at 110px 290px, #fff 90%, transparent);
+  background-size: 320px 320px;
+}
+
+[data-edition='newyear'] #snow i + i {
+  background-position: 130px 90px;
+}
+
+/* En Halloween suben brasas y fuegos fatuos, y de vez en cuando cruza un murciélago. */
+[data-edition='halloween'] #snow i {
+  inset: 0 0 -320px;
+  background:
+    radial-gradient(circle at 40px 60px, #ffb347 1.5px, transparent 3.5px),
+    radial-gradient(circle at 180px 140px, #b6f05a 1.5px, transparent 3.5px),
+    radial-gradient(circle at 270px 250px, #ff8a1f 2px, transparent 4.5px),
+    radial-gradient(circle at 110px 290px, #c79bff 1.5px, transparent 3.5px);
+  background-size: 320px 320px;
+  animation-name: embers;
+}
+
+[data-edition='halloween'] #snow i + i {
+  background-position: 130px 90px;
+}
+
+@keyframes embers {
+  to {
+    transform: translateY(-320px);
+  }
+}
+
+[data-edition='halloween'] #snow::before,
+[data-edition='halloween'] #snow::after {
+  position: absolute;
+  top: 14%;
+  left: 0;
+  font-size: 30px;
+  opacity: 0.85;
+  transform: translateX(-60px);
+  content: '🦇';
+  animation: bat 19s linear 4s infinite;
+}
+
+[data-edition='halloween'] #snow::after {
+  top: 30%;
+  font-size: 20px;
+  animation-duration: 27s;
+  animation-delay: 12s;
+}
+
+@keyframes bat {
+  0% {
+    transform: translate(-60px, 0);
+  }
+  8% {
+    transform: translate(22vw, 34px) rotate(8deg);
+  }
+  16% {
+    transform: translate(48vw, -14px) rotate(-8deg);
+  }
+  24% {
+    transform: translate(74vw, 26px) rotate(8deg);
+  }
+  32%,
+  100% {
+    transform: translate(calc(100vw + 60px), -20px);
+  }
+}
+
 /* El borde de la escena arde con el combo. */
 .stage::after {
   position: absolute;
@@ -170,7 +303,7 @@ h2 {
   color: #fff;
   font: 900 26px/1 var(--fun);
   white-space: nowrap;
-  text-shadow: 0 2px 0 #7a1020, 0 0 12px #000a;
+  text-shadow: 0 2px 0 var(--pop), 0 0 12px #000a;
   opacity: 0;
   animation: pop 1.15s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
 }
@@ -212,7 +345,7 @@ h2 {
   font-size: clamp(38px, 8vw, 84px);
   text-align: center;
   white-space: normal;
-  -webkit-text-stroke: 8px #b3142c;
+  -webkit-text-stroke: 8px var(--shout);
   paint-order: stroke fill;
   animation-duration: 1.3s;
 }
@@ -307,7 +440,7 @@ h2 {
   transform: translate(-50%, -100%);
   border: 5px solid var(--gold);
   border-radius: 22px;
-  background: #5b21a8;
+  background: var(--prize);
   box-shadow: 0 6px 24px #000a, inset 0 0 18px #0008;
   font-size: 46px;
 }
@@ -338,13 +471,13 @@ h2 {
   right: 0;
   left: 0;
   padding: 16px 12px;
-  background: linear-gradient(90deg, transparent, #c01f33ee 20%, #c01f33ee 80%, transparent);
+  background: linear-gradient(90deg, transparent, var(--banner) 20%, var(--banner) 80%, transparent);
   text-align: center;
   animation: banner 2.1s ease-in-out forwards;
 }
 
 .banner.boss {
-  background: linear-gradient(90deg, transparent, #4a1258f2 20%, #4a1258f2 80%, transparent);
+  background: linear-gradient(90deg, transparent, var(--banner-boss) 20%, var(--banner-boss) 80%, transparent);
 }
 
 .banner.power {
@@ -390,6 +523,10 @@ h2 {
 .glow.ice {
   background: radial-gradient(circle, transparent 35%, #7fd8ffaa);
   animation-duration: 1.2s;
+}
+
+[data-edition='halloween'] .glow.ice {
+  background: radial-gradient(circle, transparent 35%, #9cf02caa);
 }
 
 .glow.dark {
@@ -506,7 +643,7 @@ h2 {
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: repeating-linear-gradient(45deg, #ff4058 0 10px, #fff 10px 20px);
+  background: repeating-linear-gradient(45deg, var(--stripe-a) 0 10px, var(--stripe-b) 10px 20px);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.6s cubic-bezier(0.2, 1.2, 0.4, 1);
@@ -683,7 +820,7 @@ dialog[open] {
 }
 
 dialog::backdrop {
-  background: #060d1eb0;
+  background: var(--backdrop);
 }
 
 dialog h2 {
@@ -707,6 +844,21 @@ dialog p {
 
 .ask .dialog-buttons {
   justify-content: center;
+}
+
+/* Enlaces a las otras ediciones: a la izquierda, pero después del botón principal, que recibe el foco. */
+.editions {
+  display: flex;
+  flex-wrap: wrap;
+  order: -1;
+  gap: 4px 16px;
+  margin: auto auto auto 0;
+}
+
+.editions a {
+  color: var(--gold);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .dialog-buttons button {
@@ -795,7 +947,7 @@ fieldset input:focus-visible + span {
 .rewards span {
   padding: 2px 10px;
   border-radius: 99px;
-  background: #1f7a4d;
+  background: var(--good);
   font-size: 13px;
 }
 
@@ -842,21 +994,21 @@ fieldset input:focus-visible + span {
 
 .offer small {
   display: block;
-  color: #cfdcf3;
+  color: var(--note);
   line-height: 1.3;
 }
 
 .offer.gift {
-  background: #8c1f3c;
+  background: var(--gift);
 }
 
 .offer.gift small {
-  color: #fbd5dc;
+  color: var(--gift-text);
 }
 
 .offer.sold {
   opacity: 0.6;
-  background: #1f7a4d;
+  background: var(--good);
 }
 
 .price,
@@ -1193,6 +1345,145 @@ fieldset input:focus-visible + span {
   #actions button:first-child {
     padding: 7px;
     font-size: 13px;
+  }
+}
+
+/* Cinemática de inicio: pantalla completa con bandas de cine. */
+body.filming {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.filming .panel,
+.filming #status {
+  display: none;
+}
+
+.film {
+  --band: clamp(44px, 9vh, 84px);
+  /* La de abajo es más alta: ahí van los rótulos, sin tapar a nadie. */
+  --words: clamp(74px, 15vh, 128px);
+
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+}
+
+.film::before,
+.film::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: var(--band);
+  background: #000;
+  content: '';
+  animation: band 0.7s ease-out;
+}
+
+.film::before {
+  top: 0;
+}
+
+.film::after {
+  bottom: 0;
+  height: var(--words);
+}
+
+@keyframes band {
+  from {
+    height: 0;
+  }
+}
+
+.film-veil {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+
+.film-caption {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-content: center;
+  height: var(--words);
+  margin: 0;
+  padding: 0 max(16px, 8vw);
+  font: 700 clamp(16px, 2.2vw, 25px)/1.3 var(--fun);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.film-caption:empty {
+  display: none;
+}
+
+.film-skip,
+.film-sound {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--band) / 2);
+  translate: 0 -50%;
+  font-size: 14px;
+}
+
+.film-skip {
+  right: max(16px, env(safe-area-inset-right));
+  padding: 7px 16px;
+  background: #ffffff2b;
+}
+
+.film-sound {
+  left: max(16px, env(safe-area-inset-left));
+  color: #ffffffd0;
+  pointer-events: none;
+}
+
+.film-title {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--band) + 3vh);
+  right: 0;
+  left: 0;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 0 14px;
+  font-family: var(--fun);
+  text-align: center;
+  paint-order: stroke fill;
+  animation: title 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.film-title strong {
+  color: #fff;
+  font-size: clamp(44px, 10vw, 118px);
+  font-weight: 900;
+  line-height: 1;
+  -webkit-text-stroke: clamp(9px, 1.7vw, 20px) var(--shout);
+  paint-order: stroke fill;
+}
+
+.film-title span {
+  color: var(--gold);
+  font-size: clamp(18px, 3.2vw, 36px);
+  font-weight: 800;
+  -webkit-text-stroke: 8px var(--deep);
+  paint-order: stroke fill;
+}
+
+@keyframes title {
+  from {
+    transform: scale(0.2) rotate(-12deg);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-3deg);
   }
 }
 

@@ -6,6 +6,20 @@ Ajedrez navideño a lo loco, en 3D y en el navegador. Krampus y sus trasgos han 
 
 [![Portada de Noche de Duendes](public/portada.jpg)](https://guerrerosd.github.io/noche-de-duendes/)
 
+### 🎃 [Noche de Brujas: la edición de Halloween](https://guerrerosd.github.io/noche-de-duendes/halloween.html)
+
+[![Portada de Noche de Brujas](public/portada-halloween.jpg)](https://guerrerosd.github.io/noche-de-duendes/halloween.html)
+
+El Coco y sus zombis han robado los caramelos. Son las mismas reglas con otro reparto, otro escenario, otra música y otras voces.
+
+### 🎆 [Noche de Campanadas: la edición de Año Nuevo](https://guerrerosd.github.io/noche-de-duendes/anonuevo.html)
+
+[![Portada de Noche de Campanadas](public/portada-anonuevo.jpg)](https://guerrerosd.github.io/noche-de-duendes/anonuevo.html)
+
+El Año Viejo no quiere irse y ha robado las doce campanadas. Si nadie lo echa, mañana volverá a ser lunes.
+
+Cada edición guarda su partida y su récord, y desde **Ayuda** o **Ajustes** se pasa de una a otra. Todas empiezan con una cinemática que cuenta la historia: se puede saltar, y en **Ajustes** se desactiva.
+
 No hay que instalar nada. Funciona en ordenador y en móvil, y la aventura se guarda sola en tu navegador.
 
 ## Cómo se juega
@@ -35,6 +49,28 @@ Toca un personaje y después una de las casillas marcadas. Se mueven como en el 
 | Dama | Mamá Noel | Reina de la Escarcha |
 | Rey | Papá Noel | Krampus |
 
+Y en la edición de Halloween:
+
+| Pieza | Tu bando | Los del Coco |
+| --- | --- | --- |
+| Peón | Monstruito | Zombi |
+| Caballo | Gato | Araña |
+| Alfil | Vampiro | Espantapájaros |
+| Torre | Casa encantada | Caldero tragón |
+| Dama | Bruja | La Llorona |
+| Rey | Rey Calabaza | El Coco |
+
+En la de Año Nuevo:
+
+| Pieza | Tu bando | Los del Año Viejo |
+| --- | --- | --- |
+| Peón | Uva | Lunes |
+| Caballo | Cohete | Despertador |
+| Alfil | Botella | Aguafiestas |
+| Torre | Campanario | Maleta tragona |
+| Dama | Doña Fortuna | Doña Nostalgia |
+| Rey | Año Nuevo | Año Viejo |
+
 Todos hablan, gruñen, se asustan, se aburren si tardas y se enfadan si los molestas demasiado.
 
 ### Reglas que cambian
@@ -60,11 +96,15 @@ npm run deploy   # publica dist/ en GitHub Pages
 
 | Carpeta | Contenido |
 | --- | --- |
+| `src/editions` | Textos y guion de cada edición, y cuál se está jugando. |
 | `src/game` | Reglas, puntuación, taller e IA. No sabe nada de gráficos. |
 | `src/scene` | Tablero, personajes y efectos en 3D. |
 | `src/audio` | Voces, música y efectos. |
 | `src/ui` | Marcador, menús y textos que saltan. |
 | `src/show.ts` | Representa cada jugada: une escena, sonido y marcador. |
+| `src/film.ts` | Cinemática de inicio, rodada con los personajes del juego. |
+
+Cada edición es una página (`index.html`, `halloween.html` y `anonuevo.html`) que se identifica con `data-edition`. Comparten reglas, IA y motor; lo que cambia se elige con `pick()`.
 
 No hay modelos, imágenes ni sonidos descargados: los personajes se modelan por código, y las voces y la música se sintetizan en el navegador.
 
@@ -72,4 +112,4 @@ No hay modelos, imágenes ni sonidos descargados: los personajes se modelan por 
 
 Copyright © 2026 Luis. Software libre, sin garantía, bajo la licencia [GPL-3.0](LICENSE).
 
-Usa [Three.js](https://threejs.org) (MIT). Las melodías («Jingle Bells», «Deck the Halls» y «Shchedryk») son de dominio público.
+Usa [Three.js](https://threejs.org) (MIT). Las melodías («Jingle Bells», «Deck the Halls», «Shchedryk», «En la gruta del rey de la montaña», la «Marcha fúnebre» de Chopin, la «Tocata y fuga en re menor», el «Dies irae», «Auld Lang Syne», el «Himno a la alegría» y la «Quinta sinfonía» de Beethoven) son de dominio público.

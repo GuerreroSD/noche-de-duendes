@@ -19,7 +19,7 @@ const SIDES = [-1, 1];
 
 const base = (f: Figure, r: number) => stand(f, r, '#2a2140', shiny('#5b2d96', 0.6), shiny('#a9e02f', 0.6));
 
-function claw(arm: Figure, side: number, from: Vec, to: Vec, color: string, r = 0.035): void {
+export function claw(arm: Figure, side: number, from: Vec, to: Vec, color: string, r = 0.035): void {
   const middle: Vec = [(from[0] + to[0]) / 2 + side * 0.04, (from[1] + to[1]) / 2 + 0.01, (from[2] + to[2]) / 2 - 0.02];
   arm.tube(color, [from, middle, to], [r, r * 0.85, r]);
   arm.ball(color, r * 1.35, to, [1, 0.9, 1.05]);
@@ -41,7 +41,7 @@ const tusks = (f: Figure, x: number, y: number, z: number, tall: number) =>
   SIDES.forEach((s) => f.spike(BONE, [s * x, y - tall * 0.4, z], [s * x * 1.06, y + tall * 0.6, z + 0.012], tall * 0.34));
 
 /** Bajo de la ropa hecho jirones. */
-function rags(f: Figure, color: string, y: number, r: number, drop: number, count = 11): void {
+export function rags(f: Figure, color: string, y: number, r: number, drop: number, count = 11): void {
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2;
     const long = drop * (i % 2 ? 1 : 0.7);

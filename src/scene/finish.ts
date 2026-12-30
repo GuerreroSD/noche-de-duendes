@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import type { Color } from '../game/rules';
+import { palette } from './palette';
 
 /** Contorno de luz fría, como de nieve: separa a los personajes del tablero. */
 const RIM = /* glsl */ `
   float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0);
-  outgoingLight += rim * (0.06 + 0.7 * diffuseColor.rgb) * vec3(0.7, 0.86, 1.0);
+  outgoingLight += rim * (0.06 + 0.7 * diffuseColor.rgb) * vec3(${palette.rim});
   #include <opaque_fragment>`;
 
 /** El canal alfa del color de cada vértice guarda el brillo: así basta un material para todo. */
@@ -21,9 +22,9 @@ matte.onBeforeCompile = (shader) => {
   shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', RIM);
 };
 
-/** Convertido en cubito de hielo. */
-const icy = new THREE.MeshStandardMaterial({ color: '#7fd0ff', roughness: 0.12 });
-const icyMatte = new THREE.MeshLambertMaterial({ color: '#8fd4ff' });
+/** Convertido en cubito de hielo, o en gelatina. */
+const icy = new THREE.MeshStandardMaterial({ color: palette.frozen.shiny, roughness: 0.12 });
+const icyMatte = new THREE.MeshLambertMaterial({ color: palette.frozen.matte });
 icy.onBeforeCompile = icyMatte.onBeforeCompile = (shader) => {
   shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', RIM);
 };

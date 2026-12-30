@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es" data-edition="halloween">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a0f33" />
+    <meta name="description" content="Ajedrez de Halloween a lo loco: monstruitos que gritan, combos, frenesí y hechizos que cambian las reglas." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Noche de Brujas" />
+    <meta property="og:description" content="Ajedrez de Halloween a lo loco. ¿Cuántas noches aguantas contra el Coco?" />
+    <meta property="og:url" content="https://guerrerosd.github.io/noche-de-duendes/halloween.html" />
+    <meta property="og:image" content="https://guerrerosd.github.io/noche-de-duendes/portada-halloween.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎃</text></svg>" />
+    <title>Noche de Brujas</title>
+  </head>
+  <body>
+    <main class="stage">
+      <canvas id="scene" aria-label="Tablero de monstruitos en 3D"></canvas>
+      <div id="snow" aria-hidden="true"><i></i><i></i></div>
+      <div id="pops" aria-hidden="true"></div>
+      <p id="status" role="status">Despertando a los monstruitos…</p>
+    </main>
+    <aside class="panel">
+      <section id="hud"></section>
+      <div id="toasts" role="alert"></div>
+      <nav id="actions" aria-label="Acciones"></nav>
+    </aside>
+    <div id="sky" aria-hidden="true"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

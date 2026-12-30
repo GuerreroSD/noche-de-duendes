@@ -1,6 +1,9 @@
+import { pick } from '../editions';
 import { Band, record } from './band';
 import type { Mixer } from './mixer';
 import { SONGS } from './score';
+
+const { PARTY, BOSS } = pick(SONGS);
 
 /** Música de fondo que sigue el pulso de la partida. */
 export class Music {
@@ -25,7 +28,7 @@ export class Music {
       const line = this.mixer.line('music');
       this.loading = false;
       if (!line) return;
-      this.band = new Band(line, samples, SONGS.PARTY);
+      this.band = new Band(line, samples, PARTY);
       window.setInterval(() => this.schedule(), 60);
     });
   }
@@ -37,7 +40,7 @@ export class Music {
     // Tras una pausa se continúa desde ahora, sin amontonar lo pendiente.
     if (this.band.nextAt < now) this.band.nextAt = now + 0.06;
     this.band.heat = this.heat;
-    this.band.change(this.boss ? SONGS.BOSS : SONGS.PARTY);
+    this.band.change(this.boss ? BOSS : PARTY);
     this.band.fill(now + 0.22);
   }
 }

@@ -1,3 +1,4 @@
+import { pick } from '../editions';
 import type { Color, PieceType } from '../game/rules';
 import type { Mixer } from './mixer';
 import { lengthOf, mouthOf, type Sound, spell, type Vowel } from './speech';
@@ -27,32 +28,86 @@ const voice = (pitch: number, tract: number, volume: number, extra: Partial<Voic
 });
 
 /** Una voz por versión del personaje, como sus modelos. */
-const VOICES: Record<Color, Record<PieceType, Voice[]>> = {
-  w: {
-    p: [
-      voice(430, 1.42, 0.7),
-      voice(540, 1.5, 0.7, { wobble: 0.4 }),
-      voice(290, 1.3, 0.83, { wobble: 0.7, slow: 1.12, growl: 0.12 }),
-    ],
-    n: [voice(205, 1.02, 0.94, { growl: 0.3, breath: 0.35, slow: 1.05 })],
-    b: [voice(225, 1.08, 0.86, { wobble: 0.55, rate: 5, slow: 1.1 })],
-    r: [voice(395, 1.3, 0.72, { wobble: 1.3, rate: 9, slow: 0.95 })],
-    q: [voice(300, 1.2, 0.78, { wobble: 0.35, slow: 1.02 })],
-    k: [voice(112, 0.86, 1.17, { breath: 0.16, slow: 1.18, growl: 0.1 })],
+const VOICES = pick<Record<Color, Record<PieceType, Voice[]>>>({
+  christmas: {
+    w: {
+      p: [
+        voice(430, 1.42, 0.7),
+        voice(540, 1.5, 0.7, { wobble: 0.4 }),
+        voice(290, 1.3, 0.83, { wobble: 0.7, slow: 1.12, growl: 0.12 }),
+      ],
+      n: [voice(205, 1.02, 0.94, { growl: 0.3, breath: 0.35, slow: 1.05 })],
+      b: [voice(225, 1.08, 0.86, { wobble: 0.55, rate: 5, slow: 1.1 })],
+      r: [voice(395, 1.3, 0.72, { wobble: 1.3, rate: 9, slow: 0.95 })],
+      q: [voice(300, 1.2, 0.78, { wobble: 0.35, slow: 1.02 })],
+      k: [voice(112, 0.86, 1.17, { breath: 0.16, slow: 1.18, growl: 0.1 })],
+    },
+    b: {
+      p: [
+        voice(265, 1.32, 1.12, { growl: 0.5 }),
+        voice(205, 1.18, 1.3, { growl: 0.65, slow: 1.08 }),
+        voice(330, 1.42, 1.06, { growl: 0.42, slow: 0.92 }),
+      ],
+      n: [voice(175, 0.98, 1.14, { growl: 0.45, wobble: 1.5, rate: 11, slow: 1.1 })],
+      b: [voice(138, 1.04, 1.2, { growl: 0.3, breath: 0.45, wobble: 0.8, slow: 1.2 })],
+      r: [voice(98, 0.84, 1.7, { growl: 0.75, slow: 1.12 })],
+      q: [voice(355, 1.16, 0.77, { breath: 0.28, wobble: 0.5, slow: 1.08 })],
+      k: [voice(76, 0.74, 1.9, { growl: 0.9, breath: 0.14, slow: 1.3 })],
+    },
   },
-  b: {
-    p: [
-      voice(265, 1.32, 1.12, { growl: 0.5 }),
-      voice(205, 1.18, 1.3, { growl: 0.65, slow: 1.08 }),
-      voice(330, 1.42, 1.06, { growl: 0.42, slow: 0.92 }),
-    ],
-    n: [voice(175, 0.98, 1.14, { growl: 0.45, wobble: 1.5, rate: 11, slow: 1.1 })],
-    b: [voice(138, 1.04, 1.2, { growl: 0.3, breath: 0.45, wobble: 0.8, slow: 1.2 })],
-    r: [voice(98, 0.84, 1.7, { growl: 0.75, slow: 1.12 })],
-    q: [voice(355, 1.16, 0.77, { breath: 0.28, wobble: 0.5, slow: 1.08 })],
-    k: [voice(76, 0.74, 1.9, { growl: 0.9, breath: 0.14, slow: 1.3 })],
+  halloween: {
+    w: {
+      p: [
+        voice(420, 1.42, 0.7),
+        voice(500, 1.48, 0.7, { breath: 0.3, wobble: 0.9, rate: 5 }),
+        voice(330, 1.34, 0.82, { slow: 1.1, growl: 0.12 }),
+      ],
+      n: [voice(455, 1.3, 0.72, { wobble: 0.9, rate: 7, slow: 1.12, growl: 0.12 })],
+      b: [voice(142, 0.95, 1.08, { wobble: 0.6, rate: 4.5, slow: 1.22, breath: 0.14 })],
+      r: [voice(345, 1.18, 0.76, { wobble: 1.5, rate: 4.5, breath: 0.4, slow: 1.12 })],
+      q: [voice(315, 1.24, 0.82, { growl: 0.22, wobble: 0.6, rate: 7 })],
+      k: [voice(118, 0.88, 1.17, { growl: 0.18, slow: 1.12, wobble: 0.4 })],
+    },
+    b: {
+      p: [
+        voice(150, 1.12, 1.25, { growl: 0.6, slow: 1.3, breath: 0.2 }),
+        voice(118, 1.02, 1.4, { growl: 0.7, slow: 1.38 }),
+        voice(205, 1.24, 1.15, { growl: 0.5, slow: 1.22, breath: 0.25 }),
+      ],
+      n: [voice(440, 1.5, 0.95, { growl: 0.35, breath: 0.3, wobble: 0.8, rate: 14, slow: 0.82 })],
+      b: [voice(172, 1.1, 1.15, { growl: 0.5, breath: 0.55, wobble: 0.5, slow: 1.12 })],
+      r: [voice(92, 0.82, 1.7, { growl: 0.5, wobble: 1.4, rate: 8, slow: 1.15 })],
+      q: [voice(395, 1.14, 0.8, { breath: 0.35, wobble: 1.5, rate: 5.5, slow: 1.32 })],
+      k: [voice(70, 0.72, 1.95, { growl: 0.85, breath: 0.22, slow: 1.32 })],
+    },
   },
-};
+  newyear: {
+    w: {
+      p: [
+        voice(510, 1.52, 0.7, { slow: 0.95 }),
+        voice(430, 1.44, 0.7, { wobble: 0.5 }),
+        voice(570, 1.55, 0.7, { wobble: 0.4, breath: 0.15 }),
+      ],
+      n: [voice(320, 1.2, 0.76, { breath: 0.45, growl: 0.15, slow: 0.9 })],
+      b: [voice(190, 1.02, 0.94, { wobble: 0.9, rate: 8, slow: 1.1 })],
+      r: [voice(128, 0.92, 1.12, { wobble: 0.5, rate: 3.5, slow: 1.18 })],
+      q: [voice(270, 1.14, 0.8, { breath: 0.16, wobble: 0.4, slow: 1.05 })],
+      k: [voice(600, 1.62, 0.72, { wobble: 0.7, rate: 7, slow: 1.12 })],
+    },
+    b: {
+      p: [
+        voice(180, 1.14, 1.2, { growl: 0.35, slow: 1.2 }),
+        voice(150, 1.06, 1.25, { growl: 0.45, slow: 1.3, breath: 0.2 }),
+        voice(225, 1.2, 1.1, { growl: 0.4, slow: 1.08 }),
+      ],
+      n: [voice(390, 1.3, 0.9, { growl: 0.4, wobble: 2, rate: 17, slow: 0.88 })],
+      b: [voice(165, 1.0, 1.1, { growl: 0.25, breath: 0.2, slow: 1.12 })],
+      r: [voice(100, 0.85, 1.65, { growl: 0.65, slow: 1.1 })],
+      q: [voice(285, 1.1, 0.9, { breath: 0.3, wobble: 1.4, rate: 5, slow: 1.25 })],
+      k: [voice(95, 0.84, 1.7, { growl: 0.6, breath: 0.3, wobble: 0.9, rate: 5, slow: 1.32 })],
+    },
+  },
+});
 
 /** Forma de decir una frase, según lo que está pasando. */
 export type Tone = 'plain' | 'loud' | 'scared' | 'falling' | 'mean' | 'whisper' | 'sad' | 'roar' | 'sing';

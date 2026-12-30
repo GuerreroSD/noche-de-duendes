@@ -44,6 +44,8 @@ export class PieceSet {
   private watchLeft = 0;
   private lastEye = new THREE.Vector3();
   private snowmen: readonly number[] = [];
+  /** Señalar con un holograma a quien queda tapado; en la cinemática estorba. */
+  holograms = true;
 
   /** `eye` es la cámara: cuando no pasa nada, todos te miran a ti. */
   constructor(
@@ -255,7 +257,7 @@ export class PieceSet {
       const at = squareToWorld(square);
       const away = Math.hypot(x - at.x, z - at.z);
       const height = actor.model.height * sizeOf(unit);
-      actor.hidden = covers.some((cover) => {
+      actor.hidden = this.holograms && covers.some((cover) => {
         const dx = cover.at.x - at.x;
         const dz = cover.at.z - at.z;
         const ahead = (dx * (x - at.x) + dz * (z - at.z)) / away;

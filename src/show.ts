@@ -3,6 +3,7 @@ import { Mixer } from './audio/mixer';
 import { Music } from './audio/music';
 import { Sounds } from './audio/sounds';
 import { Voices, voiceOf } from './audio/voices';
+import { pick } from './editions';
 import {
   attacked, type Color, inCheck, kingOf, type Move, opposite, type Outcome, type PieceType, type State, type Unit, VALUE,
 } from './game/rules';
@@ -15,7 +16,8 @@ import { Effects } from './scene/effects';
 import { finishFor, iceFor } from './scene/finish';
 import { Highlights, type Marks } from './scene/highlights';
 import { IMPACT, LEAP, PieceSet } from './scene/pieceSet';
-import { createPresent, createSnowman, createVillage } from './scene/props';
+import { palette } from './scene/palette';
+import { scenery } from './scene/scenery';
 import { createStage, type Quality, reducedMotion, type Stage } from './scene/stage';
 import { applyAct } from './scene/themes';
 import { lineFor } from './script';
@@ -28,11 +30,26 @@ const DETAIL: Record<Quality, number> = { high: 1, medium: 0.75, low: 0.5 };
 /** Segundos entre parpadeos: cada uno obliga a dibujar. */
 const PACE: Record<Quality, number> = { high: 1.6, medium: 2.2, low: 5 };
 
-/** «Jingle Bells» (1857, dominio público). */
-const JINGLE: [number, number][] = [
-  [4, 0.18], [4, 0.18], [4, 0.36], [4, 0.18], [4, 0.18], [4, 0.36],
-  [4, 0.18], [7, 0.18], [0, 0.27], [2, 0.09], [4, 0.5],
-];
+/** Al ganar: «Jingle Bells» (1857), «En la gruta del rey de la montaña» (1875) con final feliz, o «Auld Lang Syne». */
+const VICTORY = pick<[number, number][]>({
+  christmas: [
+    [4, 0.18], [4, 0.18], [4, 0.36], [4, 0.18], [4, 0.18], [4, 0.36],
+    [4, 0.18], [7, 0.18], [0, 0.27], [2, 0.09], [4, 0.5],
+  ],
+  halloween: [
+    [0, 0.15], [2, 0.15], [3, 0.15], [5, 0.15], [7, 0.15], [3, 0.15], [7, 0.3],
+    [8, 0.15], [4, 0.15], [8, 0.3], [7, 0.15], [11, 0.15], [12, 0.12], [16, 0.12], [19, 0.5],
+  ],
+  newyear: [
+    [-5, 0.2], [0, 0.3], [0, 0.1], [0, 0.2], [4, 0.2], [2, 0.3], [0, 0.1], [2, 0.2], [4, 0.2], [0, 0.3], [0, 0.1], [4, 0.2], [7, 0.2], [9, 0.6],
+  ],
+});
+/** Campanillas al empezar cada noche. */
+const OPENING = pick<[number, number][]>({
+  christmas: [[7, 0.12], [12, 0.12], [16, 0.2]],
+  halloween: [[0, 0.14], [6, 0.14], [12, 0.14], [15, 0.24]],
+  newyear: [[4, 0.22], [0, 0.22], [2, 0.22], [-5, 0.4]],
+});
 
 /** Todo lo que se ve y se oye. No decide nada de la partida: solo la representa. */
 export class Show {
@@ -44,10 +61,12 @@ export class Show {
   readonly hud = new Hud();
   private mixer: Mixer;
   private voices: Voices;
-  private music: Music;
+  readonly music: Music;
+  /** Se llama en cada fotograma mientras haya cinemática. */
+  film: ((dt: number) => void) | null = null;
   private highlights = new Highlights();
-  private effects = new Effects();
-  private lights = new FairyLights();
+  readonly effects = new Effects();
+  readonly lights = new FairyLights();
   private props = new THREE.Group();
   private village = new THREE.Group();
   private portraits = new Map<string, string>();
@@ -83,6 +102,7 @@ export class Show {
 
   start(): void {
     this.stage.start((dt) => {
+      this.film?.(dt);
       this.theatre.tick(dt);
       const { slowed } = this;
       slowed.left -= dt;
@@ -93,6 +113,15 @@ export class Show {
       if (this.pieces.acting) this.stage.invalidate();
       return moving || sparkling || glowing;
     });
+  }
+
+  /** Intenta que suene ya: algunos navegadores esperan a que se toque algo. */
+  wake(): void {
+    this.mixer.unlock();
+  }
+
+  get awake(): boolean {
+    return this.mixer.awake;
   }
 
   private get shiny(): boolean {
@@ -114,7 +143,7 @@ export class Show {
   private furnish(): void {
     finishBoard(this.board, this.shiny);
     this.village.clear();
-    this.village.add(createVillage(this.shiny, this.detail));
+    this.village.add(scenery.surroundings(this.shiny, this.detail));
   }
 
   useSettings(next: Settings): void {
@@ -140,7 +169,7 @@ export class Show {
       const actor = this.cast({ type, color }, 0, { type, color, variant: 0 });
       actor.setMood(color === 'w' ? 'happy' : 'angry');
       actor.settle();
-      image = this.stage.portrait(actor, actor.model.height, color === 'w' ? '#2f6bc0' : '#6a2a78');
+      image = this.stage.portrait(actor, actor.model.height, palette.portraits[color]);
       this.portraits.set(key, image);
     }
     return image;
@@ -200,7 +229,7 @@ export class Show {
         this.theatre.crowd('w', 'gasp', 2, 0.5);
       });
     } else {
-      this.sounds.chime([[7, 0.12], [12, 0.12], [16, 0.2]]);
+      this.sounds.chime(OPENING);
       this.sounds.jingle(0.4);
       this.later(1.5, () => this.theatre.act(board.findIndex((unit) => unit?.type === 'k'), 'cheer'));
     }
@@ -209,7 +238,7 @@ export class Show {
   showProps({ snowmen, gifts }: State): void {
     this.props.clear();
     this.pieces.setSnowmen(snowmen);
-    for (const [squares, create] of [[snowmen, createSnowman], [gifts, createPresent]] as const) {
+    for (const [squares, create] of [[snowmen, scenery.obstacle], [gifts, scenery.present]] as const) {
       for (const square of squares) {
         const mesh = create(this.shiny, this.detail);
         mesh.position.copy(squareToWorld(square));
@@ -401,7 +430,7 @@ export class Show {
 
   win(): void {
     this.pieces.setMoods((_, { color }) => (color === 'w' ? 'happy' : 'sad'));
-    this.sounds.chime(JINGLE, 0.2);
+    this.sounds.chime(VICTORY, 0.2);
     this.sounds.jingle(0.6);
     this.pieces.cheer('w', 2.2);
     this.lights.flash(1);

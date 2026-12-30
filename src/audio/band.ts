@@ -1,3 +1,4 @@
+import { pick } from '../editions';
 import { mix, type Note, type Song } from './score';
 import { gain, hiss, tone } from './synth';
 import { prepare, speak, type Tone, voiceOf } from './voices';
@@ -101,6 +102,62 @@ const RECIPES = {
 } satisfies Record<string, Recipe>;
 
 export type Instrument = keyof typeof RECIPES;
+
+/** La misma orquesta, pasada por el cementerio. */
+const HAUNTED: Partial<Record<Instrument, Recipe>> = {
+  /** Huesos en vez de cascabeles. */
+  sleigh: { seconds: 0.1, root: 0, draw: (out) => {
+    tone(out, 0, 1480, { type: 'triangle', volume: 0.16, length: 0.05 });
+    tone(out, 0.012, 1130, { type: 'triangle', volume: 0.11, length: 0.06 });
+    hiss(out, 0, 'bandpass', 2900, 0.08, 0.02);
+  } },
+  /** Órgano de iglesia. */
+  squeeze: { seconds: 0.5, root: 0, draw: (out) => {
+    for (const [up, volume] of [[-12, 0.11], [0, 0.15], [12, 0.08], [19, 0.04], [24, 0.035]]) {
+      tone(out, 0, hertz(up), { type: 'sine', volume, length: 0.46, attack: 0.016 });
+      tone(out, 0, hertz(up), { type: 'square', volume: volume * 0.16, length: 0.42, attack: 0.016, bright: 3200 });
+    }
+  } },
+  /** Theremín: se desliza hasta la nota y tiembla. */
+  kazoo: { seconds: 2.2, root: 0, draw: (out, context) => {
+    const hand = gain(context, 0.5);
+    hand.connect(out);
+    const shake = context.createOscillator();
+    shake.frequency.value = 5.6;
+    const depth = gain(context, 32);
+    shake.connect(depth);
+    for (const [up, type, volume] of [[0, 'sine', 0.55], [0, 'triangle', 0.3], [12, 'sine', 0.1]] as const) {
+      const note = tone(hand, 0, hertz(up), { type, volume, length: 5, attack: 0.03 });
+      note.detune.setValueAtTime(-190, 0);
+      note.detune.linearRampToValueAtTime(0, 0.07);
+      depth.connect(note.detune);
+    }
+    shake.start();
+  } },
+  /** Coro de fantasmas. */
+  choir: { seconds: 1.2, root: 0, draw: (out) => {
+    const who = { ...voiceOf('r', 'w', 0), pitch: hertz(0), wobble: 0.4, breath: 0.25, slow: 1.9 };
+    speak(out, 0, who, 'plain', prepare('uuuuu', who, 'plain'));
+  } },
+  ho: { seconds: 0.5, root: 0, draw: shout('w', 'k', 0, '¡Ja!', 'loud') },
+  hey: { seconds: 0.45, root: 0, draw: (out, context) => {
+    for (const variant of [0, 1, 2]) {
+      const seat = gain(context, 0.55);
+      seat.connect(out);
+      shout('w', 'p', variant, '¡Bu!', 'loud')(seat, context);
+    }
+  } },
+};
+
+/** En Nochevieja, copas que brindan y un bebé que dirige. */
+const FESTIVE: Partial<Record<Instrument, Recipe>> = {
+  sleigh: { seconds: 0.16, root: 0, draw: (out) => {
+    for (const [f, volume] of [[3140, 0.09], [4710, 0.05], [7300, 0.03]]) tone(out, 0, f, { type: 'sine', volume, length: 0.14 });
+  } },
+  ho: { seconds: 0.5, root: 0, draw: shout('w', 'k', 0, '¡Ey!', 'loud') },
+};
+
+const recipes: Record<Instrument, Recipe> = { ...RECIPES, ...pick({ christmas: {}, halloween: HAUNTED, newyear: FESTIVE }) };
 const RATE = 32000;
 
 type Samples = Record<Instrument, AudioBuffer>;
@@ -108,7 +165,7 @@ type Samples = Record<Instrument, AudioBuffer>;
 /** Graba todos los instrumentos, de uno en uno para no acaparar el procesador. */
 export async function record(): Promise<Samples> {
   const samples = {} as Samples;
-  for (const [name, { seconds, draw }] of Object.entries(RECIPES) as [Instrument, Recipe][]) {
+  for (const [name, { seconds, draw }] of Object.entries(recipes) as [Instrument, Recipe][]) {
     const context = new OfflineAudioContext(1, Math.ceil(seconds * RATE), RATE);
     draw(context.destination, context);
     samples[name] = await context.startRendering();
@@ -171,7 +228,7 @@ export class Band {
     const { context } = this.out;
     const source = context.createBufferSource();
     source.buffer = this.samples[instrument];
-    source.playbackRate.value = 2 ** ((pitch - RECIPES[instrument].root) / 12);
+    source.playbackRate.value = 2 ** ((pitch - recipes[instrument].root) / 12);
     const level = gain(context, volume);
     source.start(at);
     if (steps) {

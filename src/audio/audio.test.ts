@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mix, SONGS, stepsOf } from './score';
+import { mix, SONGS as EDITIONS, stepsOf } from './score';
 import { mouthOf, spell } from './speech';
 
 /** Lee una frase como letras: vocales tal cual y mayúscula en la sílaba fuerte. */
@@ -40,7 +40,7 @@ describe('lectura en voz alta', () => {
   });
 });
 
-describe('partituras', () => {
+describe.each(Object.entries(EDITIONS))('partituras de %s', (_edition, SONGS) => {
   it.each(Object.entries(SONGS))('%s cuadra melodía, acordes y secciones', (_, song) => {
     expect(stepsOf(song)).toBe(song.chords.length * 16);
     expect(song.sections).toHaveLength(song.chords.length);

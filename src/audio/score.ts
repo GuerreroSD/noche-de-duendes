@@ -1,3 +1,4 @@
+import type { Edition } from '../editions';
 import type { Instrument } from './band';
 
 /** Nota en semitonos desde do (null es silencio) y duración en semicorcheas. */
@@ -10,6 +11,8 @@ export interface Song {
   melody: Phrase;
   /** Un acorde por compás. */
   chords: number[][];
+  /** Compases cuyo acorde cambia a la mitad. */
+  turns?: Record<number, number[]>;
   sections: Section[];
   tempo: number;
   /** Sube de tono en cada vuelta. */
@@ -76,7 +79,116 @@ const BOSS: Song = {
   climbs: false,
 };
 
-export const SONGS = { PARTY, BOSS };
+const Cm = [0, 3, 7];
+const D = [2, 6, 9];
+const Db = [1, 5, 8];
+const Eb = [3, 7, 10];
+const Bb = [10, 14, 17];
+const Ab = [8, 12, 15];
+
+/** «En la gruta del rey de la montaña», de Grieg (1875): pregunta y respuesta. */
+const CAVE: Phrase = [
+  [0, 2], [2, 2], [3, 2], [5, 2], [7, 2], [3, 2], [7, 4], [6, 2], [2, 2], [6, 4], [5, 2], [1, 2], [5, 4],
+  [0, 2], [2, 2], [3, 2], [5, 2], [7, 2], [3, 2], [7, 2], [12, 2], [10, 2], [7, 2], [3, 2], [7, 2], [10, 8],
+];
+const CAVE_HIGH: Phrase = [
+  [7, 2], [9, 2], [11, 2], [12, 2], [14, 2], [11, 2], [14, 4], [15, 2], [11, 2], [15, 4], [14, 2], [11, 2], [14, 4],
+  [7, 2], [9, 2], [11, 2], [12, 2], [14, 2], [11, 2], [14, 4], [15, 2], [11, 2], [15, 4], [14, 8],
+];
+/** «Marcha fúnebre», de Chopin (1839). */
+const FUNERAL: Phrase = [
+  [0, 4], [0, 3], [0, 1], [0, 4], [3, 3], [2, 1], [2, 3], [0, 1], [0, 3], [-1, 1], [0, 8],
+];
+const CAVE_CHORDS = [Cm, D, Cm, Eb];
+const HIGH_CHORDS = [G, [8, 11, 15], G, [8, 11, 15]];
+const slower = (phrase: Phrase): Phrase => phrase.map(([note, steps]) => [note, steps * 2]);
+
+/** Empieza de puntillas y acaba en estampida, como manda Grieg. */
+const HAUNTED_PARTY: Song = {
+  melody: [
+    ...slower(CAVE), ...CAVE, ...CAVE_HIGH, ...FUNERAL, ...FUNERAL, ...CAVE, ...CAVE_HIGH, ...CAVE,
+  ],
+  chords: [
+    Cm, Cm, D, Db, Cm, Cm, Eb, Eb, ...CAVE_CHORDS, ...HIGH_CHORDS,
+    Cm, G, Cm, G, ...CAVE_CHORDS, ...HIGH_CHORDS, ...CAVE_CHORDS,
+  ],
+  turns: { 9: Db, 13: G, 15: G, 17: Cm, 19: Cm, 21: Db, 25: G, 27: G, 29: Db },
+  sections: PARTY.sections,
+  tempo: 126,
+  climbs: true,
+};
+
+/** «Dies irae» (siglo XIII). */
+const wrath = (up: number): Phrase => [
+  [3 + up, 4], [2 + up, 4], [3 + up, 4], [0 + up, 4], [2 + up, 4], [-2 + up, 4], [0 + up, 8],
+  [3 + up, 4], [5 + up, 2], [3 + up, 2], [2 + up, 4], [0 + up, 4], [-2 + up, 4], [2 + up, 2], [3 + up, 2], [2 + up, 4], [0 + up, 4],
+];
+/** «Tocata y fuga en re menor», de Bach. */
+const toccata = (up: number): Phrase => [
+  [7 + up, 2], [5 + up, 2], [7 + up, 12], [5 + up, 2], [3 + up, 2], [2 + up, 2], [0 + up, 2], [-1 + up, 4], [0 + up, 4],
+  [7 + up, 4], [2 + up, 2], [3 + up, 2], [-1 + up, 4], [0 + up, 4], [-1 + up, 4], [2 + up, 4], [5 + up, 4], [8 + up, 4],
+];
+const DOOM = [Cm, Bb, Ab, Bb, Cm, G, G, [2, 5, 8, 11]];
+const HAUNTED_BOSS: Song = {
+  melody: [...wrath(0), ...toccata(0), ...wrath(12), ...toccata(12)],
+  chords: [...DOOM, ...DOOM],
+  turns: { 1: Cm, 3: Cm, 6: Cm, 9: Cm, 11: Cm, 14: Cm },
+  sections: repeat<Section>(16, 'storm'),
+  tempo: 138,
+  climbs: false,
+};
+
+/** «Auld Lang Syne» (tradicional escocesa). El último pie de cada frase ya es el principio de la siguiente. */
+const SYNE_END: Phrase = [
+  [7, 6], [4, 2], [4, 4], [0, 4], [2, 6], [0, 2], [2, 4], [4, 4], [0, 6], [-3, 2], [-3, 4], [-5, 4],
+];
+const SYNE: Phrase = [
+  [0, 6], [0, 2], [0, 4], [4, 4], [2, 6], [0, 2], [2, 4], [4, 4], [0, 6], [0, 2], [4, 4], [7, 4], [9, 12], [9, 4],
+  ...SYNE_END, [0, 12], [9, 4],
+];
+const SYNE_CHORUS: Phrase = [
+  [7, 6], [4, 2], [4, 4], [0, 4], [2, 6], [0, 2], [2, 4], [9, 4], [7, 6], [4, 2], [4, 4], [7, 4], [9, 12], [12, 4],
+  ...SYNE_END, [0, 16],
+];
+/** «Himno a la alegría», de Beethoven (1824). */
+const JOY: Phrase = [
+  [4, 4], [4, 4], [5, 4], [7, 4], [7, 4], [5, 4], [4, 4], [2, 4], [0, 4], [0, 4], [2, 4], [4, 4],
+];
+const JOY_CHORDS = [C, G, C, G, C, G, C, G];
+const FESTIVE_PARTY: Song = {
+  melody: [
+    ...SYNE, ...SYNE_CHORUS, ...JOY, [4, 6], [2, 2], [2, 8],
+    ...JOY, [4, 6], [2, 2], [2, 8], ...JOY, [2, 6], [0, 2], [0, 8], ...SYNE_END, [0, 12], [-5, 4],
+  ],
+  chords: [C, G, C, F, C, G, F, C, C, G, C, F, C, G, F, C, C, G, C, G, ...JOY_CHORDS, C, G, F, C],
+  turns: { 27: C },
+  sections: PARTY.sections,
+  tempo: 128,
+  climbs: true,
+};
+
+const knock = (note: number, fall: number, rest: number): Phrase => [[null, 2], [note, 2], [note, 2], [note, 2], [fall, rest]];
+/** El destino llama a la puerta: «Quinta sinfonía», de Beethoven (1808). */
+const fate = (up: number): Phrase => [
+  ...knock(7 + up, 3 + up, 8), ...knock(5 + up, 2 + up, 8),
+  ...knock(7, 3, 2), [8, 2], [8, 2], [8, 2], [7, 2], [15, 2], [15, 2], [15, 2], [12, 8],
+  ...knock(7, 2, 2), [8, 2], [8, 2], [8, 2], [7, 2], [17, 2], [17, 2], [17, 2], [14, 8],
+  [19, 2], [19, 2], [17, 2], [15, 2], [14, 8], [19, 2], [19, 2], [17, 2], [15, 2], [14, 4], [7, 4],
+];
+const FATE_CHORDS = [Cm, G, Cm, Cm, G, G, G, G];
+const FESTIVE_BOSS: Song = {
+  melody: [...fate(0), ...fate(12)],
+  chords: [...FATE_CHORDS, ...FATE_CHORDS],
+  sections: repeat<Section>(16, 'storm'),
+  tempo: 140,
+  climbs: false,
+};
+
+export const SONGS: Record<Edition, Record<'PARTY' | 'BOSS', Song>> = {
+  christmas: { PARTY, BOSS },
+  halloween: { PARTY: HAUNTED_PARTY, BOSS: HAUNTED_BOSS },
+  newyear: { PARTY: FESTIVE_PARTY, BOSS: FESTIVE_BOSS },
+};
 
 /** Semicorchea en la que empieza cada nota de la melodía. */
 const starts = new Map<Song, Map<number, [number, number]>>();
@@ -102,7 +214,7 @@ export function mix(song: Song, step: number, lap: number, heat: number): Note[]
   const bar = Math.floor(step / 16);
   const section = song.sections[bar];
   const key = song.climbs ? (lap % 3) * 2 : 0;
-  const chord = song.chords[bar].map((note) => note + key);
+  const chord = ((beat >= 8 && song.turns?.[bar]) || song.chords[bar]).map((note) => note + key);
   const root = chord[0];
   const fill = bar % 4 === 3 && beat >= 8;
   const even = beat % 2 === 0;

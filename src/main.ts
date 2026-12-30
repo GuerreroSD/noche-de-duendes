@@ -1,4 +1,5 @@
 import './style.css';
+import { words } from './editions';
 import type { Request } from './game/ai.worker';
 import { TWISTS } from './game/gifts';
 import { apply, attacked, inCheck, kingOf, legalMoves, type Move, PASS } from './game/rules';
@@ -10,6 +11,7 @@ import { loadBest, loadRun, recordBest, saveRun } from './game/store';
 import { createPicker, type Picked } from './scene/picker';
 import { LEAP } from './scene/pieceSet';
 import { isSoftwareRendering } from './scene/stage';
+import { playFilm } from './film';
 import { loadSettings, saveSettings } from './settings';
 import { Show } from './show';
 import { ask, toast } from './ui/dom';
@@ -116,13 +118,13 @@ function refresh(status: string): void {
   show.setMusic(run);
   const chaining = !busy && state.chain !== null;
   const ready = !busy && !chaining && run.energy >= FRENZY_COST && frenzy === 0;
-  actions.set('main', shopClosed ? 'Taller' : chaining ? 'Terminar salto' : ready ? '¡DESATAR FRENESÍ!' : null);
+  actions.set('main', shopClosed ? words.shop.button : chaining ? 'Terminar salto' : ready ? '¡DESATAR FRENESÍ!' : null);
 }
 
 function turnStatus(): string {
   const { frenzy, turnsLeft, frozen } = run.night;
   if (frenzy > 0) return `¡FRENESÍ! Te quedan ${frenzy + 1} jugadas`;
-  if (frozen) return '¡Enemigos congelados! Aprovecha';
+  if (frozen) return words.status.frozenTurn;
   return turnsLeft === 1 ? '¡Último turno!' : turnsLeft <= 3 ? `¡Quedan ${turnsLeft} turnos!` : 'Tu turno';
 }
 
@@ -149,7 +151,7 @@ function playerTurn(): void {
   theatre.stir();
   saveRun(run);
   show.readBoard(night);
-  refresh(check ? '¡Papá Noel está en peligro!' : turnStatus());
+  refresh(check ? words.status.check : turnStatus());
   if (check) show.alarm(kingOf(state, 'w'));
   else if (night.frenzy === 0 && night.turnsLeft <= 3) theatre.crowd('w', 'hurry', 1, 0.3);
 }
@@ -236,20 +238,20 @@ async function enemyTurn(): Promise<void> {
     if (night.frozen) {
       night.frozen = false;
       night.state = apply(night.state, PASS).state;
-      refresh('¡El enemigo está congelado!');
+      refresh(words.status.frozenFoe);
       await wait(1.1);
       if (at !== session) return;
       show.thaw();
     } else {
-      refresh('Los trasgos traman algo…');
+      refresh(words.status.plotting);
       theatre.maybe(0.35, () => theatre.crowd('b', 'plot', 1, 0.45));
       let [move] = await Promise.all([enemyMove(), wait(ENEMY_DELAY / 1000)]);
       if (at !== session) return;
       if (!move && inCheck(night.state, 'b')) {
         show.banish(run, catchBoss(run));
-        banner('¡Jaque mate!', 'Krampus sale volando');
+        banner('¡Jaque mate!', words.mate);
         saveRun(run);
-        refresh('¡Krampus cazado!');
+        refresh(words.status.caught);
         if (settle()) return;
         [move] = await Promise.all([enemyMove(), wait(1.6)]);
         if (at !== session) return;
@@ -261,7 +263,7 @@ async function enemyTurn(): Promise<void> {
         lastMove = move;
         show.move(before, move, outcome);
         if (outcome.gift) {
-          show.popAt('¡Regalo robado!', move.to, 'bad', 0.4);
+          show.popAt(words.status.stolen, move.to, 'bad', 0.4);
           theatre.act(move.to, 'gift', LEAP);
           show.showProps(night.state);
         }
@@ -282,7 +284,7 @@ async function enemyTurn(): Promise<void> {
   } catch (error) {
     if (at !== session) return;
     console.error(error);
-    toast('Los trasgos no responden.', { label: 'Reintentar', run: () => void enemyTurn() });
+    toast(words.status.noAnswer, { label: 'Reintentar', run: () => void enemyTurn() });
   }
 }
 
@@ -329,7 +331,7 @@ async function win(): Promise<void> {
   await wait(2.4);
   if (at !== session) return;
   if (finished === LAST_NIGHT) {
-    const more = await ask('🎄 ¡Has salvado la Navidad!', `Puntuación: ${run.score}. ¿Hasta dónde llegas en la Nochebuena sin fin?`, [
+    const more = await ask(words.ending.title, `Puntuación: ${run.score}. ${words.ending.more}`, [
       { label: 'Nueva aventura', value: false },
       { label: 'Seguir', value: true, primary: true },
     ]);
@@ -364,7 +366,7 @@ async function shop(): Promise<void> {
   if (at !== session) return;
   if (!next) {
     shopClosed = true;
-    refresh('El taller te espera');
+    refresh(words.shop.waiting);
     return;
   }
   nextNight(run);
@@ -378,7 +380,7 @@ async function lose(reason: 'mate' | 'turns'): Promise<void> {
   theatre.idle = false;
   moves = [];
   const { number, night } = run;
-  refresh(reason === 'mate' ? '¡Han atrapado a Papá Noel!' : 'Se acabó la noche');
+  refresh(reason === 'mate' ? words.status.kingLost : 'Se acabó la noche');
   show.lose(kingOf(night.state, 'w'), reason === 'mate');
   recordBest(run);
   const alive = loseNight(run);
@@ -505,7 +507,8 @@ createPicker(canvas, show.stage.camera, { pieces: pieces.group, board: show.boar
 // ---------------------------------------------------------------- Arranque
 
 useSnow();
-show.setNight(run, false);
+// Con cinemática, el tablero de la partida se monta al terminar.
+if (!settings.film) show.setNight(run, false);
 show.start();
 if (software) {
   toast('El navegador no usa la tarjeta gráfica: activa la aceleración por hardware para que vaya fluido.', {
@@ -514,12 +517,16 @@ if (software) {
   });
 }
 void (async () => {
+  if (settings.film) {
+    await playFilm(show);
+    show.setNight(run, false);
+  }
   if (!saved) {
     refresh('');
     await openHelp(show.portrait);
   }
   if (run.phase === 'shop') {
-    refresh('El taller te espera');
+    refresh(words.shop.waiting);
     await shop();
   } else startNight(!saved);
 })();

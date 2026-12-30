@@ -1,3 +1,4 @@
+import { words } from '../editions';
 import type { Skill } from './ai';
 import { GIFT_IDS, GIFTS, type GiftId, isRule, type TwistId, TWISTS } from './gifts';
 import {
@@ -57,21 +58,18 @@ export interface Run {
 
 type Random = () => number;
 
+const [FIRST, SECOND, THIRD, AGAIN] = words.bosses;
 const BOSSES: Record<number, { name: string; rules: Rule[] }> = {
-  3: { name: 'Krampus Rompejuguetes', rules: ['sidestep', 'dash'] },
-  6: { name: 'Krampus Escarchado', rules: ['sled', 'guard'] },
-  9: { name: 'Krampus en Llamas', rules: ['royal', 'camel', 'ghost'] },
+  3: { name: FIRST, rules: ['sidestep', 'dash'] },
+  6: { name: SECOND, rules: ['sled', 'guard'] },
+  9: { name: THIRD, rules: ['royal', 'camel', 'ghost'] },
 };
-const NAMES = [
-  'Primeros copos', 'Huellas en la nieve', '', 'Ventisca', 'El bosque helado', '',
-  'Luces apagadas', 'La fábrica tomada', '',
-];
 
 const bossOf = (number: number) =>
-  BOSSES[number] ?? (number % 3 === 0 ? { name: 'Krampus, otra vez', rules: BOSSES[9].rules } : null);
+  BOSSES[number] ?? (number % 3 === 0 ? { name: AGAIN, rules: BOSSES[9].rules } : null);
 
 export function nightName(number: number): string {
-  return bossOf(number)?.name ?? (NAMES[number - 1] || 'Nochebuena sin fin');
+  return bossOf(number)?.name ?? (words.nights[number - 1] || words.endless);
 }
 export const isBoss = (number: number) => bossOf(number) !== null;
 
@@ -274,6 +272,7 @@ export interface Surprise {
 /** Abre un regalo del tablero: siempre trae algo bueno. */
 export function openPresent(run: Run, square: number, random: Random = Math.random): Surprise {
   const { night } = run;
+  const { freeze, giant, recruit } = words.surprises;
   const surprise = (icon: string, text: string, extra: Partial<Surprise> = {}): Surprise => ({
     icon, text, gains: [], spawned: null, ...extra,
   });
@@ -291,20 +290,20 @@ export function openPresent(run: Run, square: number, random: Random = Math.rand
     () => ((night.combo += 3), surprise('🔥', '¡Combo +3!')),
     () => ((night.turnsLeft += 3), surprise('⏳', '¡+3 turnos!')),
     () => ((run.energy = FRENZY_COST), surprise('⚡', '¡Frenesí listo!')),
-    () => ((night.frozen = true), surprise('🧊', '¡Enemigos congelados!')),
+    () => ((night.frozen = true), surprise(freeze.icon, freeze.text)),
   ];
   const opener = night.state.board[square];
   if (opener) {
     options.push(() => {
       place(square, { ...opener, feats: (opener.feats ?? 0) + 3 });
-      return surprise('💪', '¡Duende gigante!');
+      return surprise(giant.icon, giant.text);
     });
   }
   if (free.length > 0) {
     options.push(() => {
       const spawned = pick(free, random);
       place(spawned, { type: 'n', color: 'w' });
-      return surprise('🦌', '¡Un reno se une!', { spawned });
+      return surprise(recruit.icon, recruit.text, { spawned });
     });
   }
   // Con enemigos cerca, la bomba sale más a menudo.
@@ -376,11 +375,11 @@ export function winNight(run: Run, random: Random = Math.random): Reward[] {
   const rewards: Reward[] = [{ label: 'Noche superada', candies: 4 }];
   const spare = Math.min(4, Math.floor(night.turnsLeft / 2));
   if (spare > 0) rewards.push({ label: 'Turnos de sobra', candies: spare });
-  if (night.candies > 0) rewards.push({ label: 'Regalos recogidos', candies: night.candies });
+  if (night.candies > 0) rewards.push({ label: words.rewards.presents, candies: night.candies });
   if (night.bossDown) rewards.push({ label: 'Jefe capturado', candies: 2 });
   if (isBoss(run.number)) rewards.push({ label: 'Noche de jefe', candies: 3 });
   if (night.points >= night.target * 1.5) rewards.push({ label: '¡ARRASO!', candies: 3 });
-  if (has(run, 'sock')) rewards.push({ label: 'Calcetín lleno', candies: 3 });
+  if (has(run, 'sock')) rewards.push({ label: words.rewards.sock, candies: 3 });
   for (const { candies } of rewards) run.candies += candies;
   night.frenzy = 0;
   run.phase = 'shop';
@@ -393,7 +392,7 @@ const RECRUIT_PRICE: Record<Recruit, number> = { p: 2, n: 4, b: 4, r: 6, q: 9 };
 
 function stock(run: Run, random: Random): void {
   const gifts = shuffle(GIFT_IDS.filter((id) => !has(run, id)), random)
-    // La Mamá Noel al galope no sirve de nada sin Mamá Noel.
+    // Que la dama galope no sirve de nada sin dama.
     .filter((id) => id !== 'amazon' || run.army.includes('q'))
     .slice(0, 3);
   const pieces: Recruit[] = [];

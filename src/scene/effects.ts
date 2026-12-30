@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { squareToWorld } from './coords';
+import { palette } from './palette';
 
 interface Effect {
   age: number;
@@ -12,18 +13,19 @@ interface Effect {
 const CONFETTI = {
   geometry: new THREE.PlaneGeometry(0.09, 0.06),
   material: new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false }),
-  colors: ['#ff3b4e', '#ffd23f', '#3fd07f', '#4bb8ff', '#ffffff', '#ff8ae2'],
+  colors: palette.confetti,
 };
 const SNOW = {
   geometry: new THREE.IcosahedronGeometry(0.05, 0),
   material: new THREE.MeshLambertMaterial(),
-  colors: ['#ffffff', '#e4f2ff'],
+  colors: palette.dust,
 };
 const FIRE = {
   geometry: new THREE.IcosahedronGeometry(0.1, 0),
   material: new THREE.MeshBasicMaterial({ toneMapped: false }),
   colors: ['#ffef9a', '#ffb02e', '#ff6a1f', '#ff3b2e'],
 };
+const SPARK = { ...FIRE, geometry: new THREE.IcosahedronGeometry(0.07, 0), colors: palette.confetti };
 const RING = new THREE.RingGeometry(0.42, 0.52, 64).rotateX(-Math.PI / 2);
 
 interface Burst {
@@ -46,6 +48,11 @@ export class Effects {
   /** Confeti; cuanto mayor es el combo, más cae. */
   confetti(square: number, amount: number, delay = 0.25): void {
     this.burst(square, CONFETTI, { count: Math.min(110, amount), delay, life: 1.25, spread: 2.2, rise: 4.6, gravity: 8, height: 0.4 });
+  }
+
+  /** Fuego artificial en el cielo: estalla y cae despacio. */
+  firework(at: THREE.Vector3, big = false): void {
+    this.burst(at, SPARK, { count: big ? 90 : 55, delay: 0, life: 1.6, spread: big ? 3.2 : 2.2, rise: 2.6, gravity: 2.2, height: 0 });
   }
 
   /** Nieve que salta al aterrizar. */
@@ -71,11 +78,11 @@ export class Effects {
     });
   }
 
-  private burst(square: number, look: typeof SNOW | typeof CONFETTI | typeof FIRE, { count, delay, life, spread, rise, gravity, height }: Burst): void {
+  private burst(from: number | THREE.Vector3, look: typeof SNOW | typeof CONFETTI | typeof FIRE, { count, delay, life, spread, rise, gravity, height }: Burst): void {
     if (this.reduced.matches) return;
     const bits = new THREE.InstancedMesh(look.geometry, look.material, count);
     bits.frustumCulled = false;
-    const origin = squareToWorld(square).setY(height);
+    const origin = typeof from === 'number' ? squareToWorld(from).setY(height) : from;
     const color = new THREE.Color();
     const parts = Array.from({ length: count }, (_, i) => {
       bits.setColorAt(i, color.set(look.colors[i % look.colors.length]));

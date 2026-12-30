@@ -11,7 +11,7 @@ const GREEN = '#1f8a55';
 const GINGER = '#b56a35';
 const cache = new Map<string, THREE.BufferGeometry>();
 
-function make(name: string, shiny: boolean, detail: number, draw: (f: Figure) => void): THREE.Mesh {
+export function make(name: string, shiny: boolean, detail: number, draw: (f: Figure) => void): THREE.Mesh {
   const key = `${name}@${detail}`;
   let geometry = cache.get(key);
   if (!geometry) {

@@ -37,6 +37,11 @@ export class Mixer {
     }
   }
 
+  /** true si ya se puede oír algo. */
+  get awake(): boolean {
+    return this.context?.state === 'running';
+  }
+
   set(on: Record<Family, boolean>): void {
     this.on = { ...on };
     if (!this.context) return;
